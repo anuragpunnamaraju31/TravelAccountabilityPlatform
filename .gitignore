@@ -1,0 +1,104 @@
+# ---- Secrets and environment (keep *.example templates) ----
+.env
+.env.*
+!.env.example
+!*.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets/
+application-local.properties
+application-local.yml
+application-secret*.properties
+application-secret*.yml
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- IDE / editor state ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
+.classpath
+.project
+.settings/
+.factorypath
+nbproject/
+*.swp
+*~
+
+# ---- Java / Spring Boot (Maven & Gradle) ----
+target/
+build/
+!**/src/**/build/
+out/
+.gradle/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# ---- Node / React / Vite ----
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.eslintcache
+.parcel-cache/
+.next/
+
+# ---- Python / FastAPI ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+.python-version
+
+# ---- Local databases and data ----
+*.sqlite
+*.sqlite3
+*.db
+*.mv.db
+*.trace.db
+mysql-data/
+db-data/
+*.sql.gz
+*.dump
+
+# ---- FAISS / ML artifacts (derived, rebuildable) ----
+*.faiss
+*.index
+ai-service/data/
+models/
+
+# ---- Logs and temp ----
+*.log
+logs/
+tmp/
+temp/
+*.tmp
