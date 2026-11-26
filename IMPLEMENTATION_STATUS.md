@@ -4,21 +4,31 @@ Last updated: 2026-11-26
 
 ## Current status
 
-**Phase 1 — Backend skeleton: verified (`./mvnw test` passes, 3 tests, no database needed) and committed.**
+**Phase 2 — Core domain and deterministic engines: implemented in the working tree, awaiting user review (uncommitted).**
 
-Phase 0 documentation is committed (`c39ff7f`). `backend/` contains a Spring Boot 4.1.2 / Java 21 skeleton; see `backend/README.md`. No domain logic, authentication or AI integration exists.
+Phase 1 (skeleton) is committed (`72cf191`). Phase 2 adds `V2__core_domain_schema.sql`, JPA entities and repositories, the Budget Engine, the task dependency graph / schedule analysis, the DTRR readiness strategy, the deterministic recovery planner and an evaluation runner. `./mvnw test`: 64 tests, 63 pass, 1 skipped (`MySqlSchemaValidationTest`, which needs a real MySQL). **Not yet verified:** that `V2` runs on MySQL and that Hibernate `ddl-auto=validate` accepts the entities. No authentication, REST endpoints for the domain, or AI integration exists.
 
 | Area | Status |
 |---|---|
 | Repository / Git | `main`; documentation committed in `c39ff7f`; `backend/` committed as the Phase 1 checkpoint |
 | Documentation (CLAUDE.md, ARCHITECTURE.md, RESEARCH_PLAN.md, README.md) | Committed |
 | Frontend | Not started |
-| Backend | Skeleton only: health endpoint, JPA/Flyway/MySQL wiring; 3 tests pass without a database |
-| Database / Flyway | Baseline migration `V1__baseline.sql` written; **not yet run against a real MySQL server** (none available) |
+| Backend | Phase 1 skeleton plus Phase 2 domain: 5 entities/repositories, `DefaultBudgetCalculator`, `TaskDependencyGraphService`, `TaskScheduleAnalyzer`, `DtrrReadinessService`, `DeterministicRecoveryPlanner`. No controllers/DTOs for the domain yet |
+| Database / Flyway | `V1__baseline.sql` and `V2__core_domain_schema.sql` written; **neither verified against a real MySQL server** (a MySQL service exists locally but no credentials were available). Run `MySqlSchemaValidationTest` with `DB_URL`/`DB_USERNAME`/`DB_PASSWORD` set to a throwaway schema |
 | AI service | Not started |
 | Authentication | Not started |
 | RAG / FAISS | Not started (deferred by design) |
-| Research (DTRR) | Plan drafted; literature review not started |
+| Research (DTRR) | Plan drafted; literature review not started. Prototype implemented and compared with two baselines on **4 hand-made synthetic scenarios** (`EvaluationBenchmarkRunner`, output `backend/target/dtrr-benchmark-results.csv`). Illustrative only: ground truth is author-assigned, parameters are unfitted design choices, and nothing here supports a novelty or accuracy claim |
+
+## Phase 2 known limits and open decisions
+
+- **Currency:** the specified schema has no currency column, so the engines take a currency code as input and assume one currency per trip. A `currency` column on `trips` needs a decision (new migration).
+- **Budget rate card:** `BudgetRateCard.defaults()` holds placeholder rates, not real prices (to be determined).
+- **DTRR parameters** (weights, caps, float thresholds) and **recovery parameters** (expedite = 50% lead reduction at 50% cost, 50.00 minimum fee) are initial choices, not fitted.
+- Schedule model: tasks in progress get no lead-time credit; independent tasks assumed parallel; a recovery action is judged alone against the reserve, not as a combined plan.
+- BLOCKED takes precedence over OVERDUE in effective status; SKIPPED and optional prerequisites never block.
+- Extra enums beyond those specified: `TravelMode`, `AccommodationTier`, `TripStatus` (columns remain VARCHAR; `task_type` stays a free string).
+- Authorisation, DTOs and controllers are not built (Phase 3+).
 
 ## Verified environment
 
