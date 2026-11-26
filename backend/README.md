@@ -2,7 +2,7 @@
 
 Spring Boot 4.1.2, Java 21, Maven Wrapper. This is the authoritative backend; see `../ARCHITECTURE.md`.
 
-Phase 1 scope: skeleton only — health endpoint, MySQL/JPA/Flyway wiring and a baseline migration. No domain logic, authentication or AI integration yet.
+Scope so far: MySQL/JPA/Flyway schema (V1-V3), deterministic budget and DTRR engines, JWT-secured REST API under `/api/v1`, notifications and feedback. No AI integration yet.
 
 ## Prerequisites
 
@@ -37,6 +37,8 @@ Set the connection through environment variables (no defaults exist, and none ar
 $env:DB_URL = "jdbc:mysql://localhost:3306/travel_accountability"
 $env:DB_USERNAME = "tap_app"
 $env:DB_PASSWORD = "<the-password-you-chose>"
+$env:JWT_SECRET = "<at-least-32-random-characters>"   # required; the app refuses to start without it
+# optional: CORS_ALLOWED_ORIGINS, JWT_EXPIRATION_MINUTES, NOTIFICATION_EMAIL_FROM, SPRING_MAIL_HOST/PORT/USERNAME/PASSWORD
 cd backend
 .\mvnw.cmd spring-boot:run
 ```

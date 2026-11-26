@@ -56,6 +56,7 @@ public class User {
 	public String getEmail() { return email; }
 	public String getPasswordHash() { return passwordHash; }
 	public String getFullName() { return fullName; }
+	public void setFullName(String fullName) { this.fullName = fullName; }
 	public String getTravelPreferencesJson() { return travelPreferencesJson; }
 	public void setTravelPreferencesJson(String json) { this.travelPreferencesJson = json; }
 	public Instant getCreatedAt() { return createdAt; }

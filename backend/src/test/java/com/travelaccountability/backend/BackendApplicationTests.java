@@ -5,41 +5,29 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.travelaccountability.backend.testsupport.ApiTestBase;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.test.web.servlet.MockMvc;
 
-// The database auto-configurations are excluded so these tests need no MySQL server.
-@SpringBootTest(properties = {
-		"spring.autoconfigure.exclude="
-				+ "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,"
-				+ "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration,"
-				+ "org.springframework.boot.data.jpa.autoconfigure.JpaRepositoriesAutoConfiguration,"
-				+ "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration"
-})
-@AutoConfigureMockMvc
-class BackendApplicationTests {
-
-	@Autowired
-	private MockMvc mockMvc;
+class BackendApplicationTests extends ApiTestBase {
 
 	@Test
-	void healthEndpointReportsUp() throws Exception {
-		mockMvc.perform(get("/actuator/health"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("UP"));
+	void healthEndpointIsPublicAndReportsUp() throws Exception {
+		mvc.perform(get("/actuator/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));
 	}
 
 	@Test
-	void otherActuatorEndpointsAreNotExposed() throws Exception {
-		mockMvc.perform(get("/actuator/env")).andExpect(status().isNotFound());
+	void otherActuatorEndpointsAreNotReachableEvenWhenAuthenticated() throws Exception {
+		String token = registerUser();
+		mvc.perform(jsonGet(token, "/actuator/env")).andExpect(status().isNotFound());
+		mvc.perform(get("/actuator/env")).andExpect(status().isUnauthorized());
 	}
 
 	@Test
-	void baselineMigrationIsPresent() {
-		assertThat(new ClassPathResource("db/migration/V1__baseline.sql").exists()).isTrue();
+	void migrationsArePresent() {
+		for (String v : new String[] { "V1__baseline.sql", "V2__core_domain_schema.sql",
+				"V3__security_notifications_feedback.sql" }) {
+			assertThat(new ClassPathResource("db/migration/" + v).exists()).as(v).isTrue();
+		}
 	}
 }

@@ -93,6 +93,7 @@ db-data/
 # ---- FAISS / ML artifacts (derived, rebuildable) ----
 *.faiss
 *.index
+*.pkl
 ai-service/data/
 models/
 

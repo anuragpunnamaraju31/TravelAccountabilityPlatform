@@ -69,6 +69,9 @@ public class Trip {
 	@Column(name = "total_budget_cap", precision = 12, scale = 2)
 	private BigDecimal totalBudgetCap;
 
+	@Column(name = "currency_code", nullable = false, length = 3)
+	private String currencyCode = "USD";
+
 	@Enumerated(EnumType.STRING)
 	@JdbcTypeCode(SqlTypes.VARCHAR)
 	@Column(name = "status", nullable = false, length = 30)
@@ -117,6 +120,8 @@ public class Trip {
 	public BudgetTier getBudgetTier() { return budgetTier; }
 	public BigDecimal getTotalBudgetCap() { return totalBudgetCap; }
 	public void setTotalBudgetCap(BigDecimal cap) { this.totalBudgetCap = cap; }
+	public String getCurrencyCode() { return currencyCode; }
+	public void setCurrencyCode(String currencyCode) { this.currencyCode = currencyCode; }
 	public TripStatus getStatus() { return status; }
 	public void setStatus(TripStatus status) { this.status = status; }
 	public Instant getCreatedAt() { return createdAt; }
