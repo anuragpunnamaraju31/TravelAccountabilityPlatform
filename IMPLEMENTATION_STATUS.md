@@ -1,20 +1,20 @@
 # IMPLEMENTATION STATUS
 
-Last updated: 2026-10-29
+Last updated: 2026-11-26
 
 ## Current status
 
-**Phase 0 — Project documentation: drafted, awaiting user review.**
+**Phase 1 — Backend skeleton: verified (`./mvnw test` passes, 3 tests, no database needed) and committed.**
 
-No application code exists. Nothing has been scaffolded, installed or committed.
+Phase 0 documentation is committed (`c39ff7f`). `backend/` contains a Spring Boot 4.1.2 / Java 21 skeleton; see `backend/README.md`. No domain logic, authentication or AI integration exists.
 
 | Area | Status |
 |---|---|
-| Repository / Git | Initialised on `main`; no commits yet |
-| Documentation (CLAUDE.md, ARCHITECTURE.md, RESEARCH_PLAN.md, README.md) | Drafted, not yet reviewed |
+| Repository / Git | `main`; documentation committed in `c39ff7f`; `backend/` committed as the Phase 1 checkpoint |
+| Documentation (CLAUDE.md, ARCHITECTURE.md, RESEARCH_PLAN.md, README.md) | Committed |
 | Frontend | Not started |
-| Backend | Not started |
-| Database / Flyway | Not started |
+| Backend | Skeleton only: health endpoint, JPA/Flyway/MySQL wiring; 3 tests pass without a database |
+| Database / Flyway | Baseline migration `V1__baseline.sql` written; **not yet run against a real MySQL server** (none available) |
 | AI service | Not started |
 | Authentication | Not started |
 | RAG / FAISS | Not started (deferred by design) |
