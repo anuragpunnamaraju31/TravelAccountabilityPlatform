@@ -4,21 +4,18 @@ Last updated: 2026-11-26
 
 ## Current status
 
-**Phase 3 — Security, REST API, notifications, feedback: implemented in the working tree, awaiting user review (uncommitted).**
+**Phase 4 - Dataset, AI service (FastAPI), RAG, Spring AI adapter: implemented in the working tree, awaiting user review (uncommitted).**
 
-Phases 1 and 2 are committed (`72cf191`, `01cf00b`). Phase 3 adds `V3__security_notifications_feedback.sql`, Spring Security with stateless JWT, and REST controllers/DTOs/services for user, preference, trip, budget, task, accountability, notification and feedback, plus a global `@RestControllerAdvice` error envelope. `./mvnw test`: 99 tests, 0 failures, 1 skipped (`MySqlSchemaValidationTest`, needs a real MySQL). **Not yet verified:** that V1-V3 run on MySQL and that Hibernate `ddl-auto=validate` accepts every entity (including the new `Notification`, `TripFeedback` and `Trip.currencyCode`); the API tests replace JPA with in-memory repositories (test code only), so SQL, mappings, constraints and cascades were not exercised. No frontend, no AI service.
+Phases 1-3 are committed and pushed to `origin/main` (`72cf191`, `01cf00b`, `0b870aa`). Phase 4 adds `data/` (18 destinations, 6 knowledge documents), the `ai-service/` FastAPI project, and the Spring `integration` package with three AI endpoints. Results: `pytest` in `ai-service/` **29 passed**; `./mvnw test` in `backend/` **118 tests, 0 failures, 1 skipped** (`MySqlSchemaValidationTest`, needs a real MySQL). The AI service was also started with uvicorn and exercised over HTTP (health, token check, RAG, recommend).
 
-| Area | Status |
-|---|---|
-| Repository / Git | `main`; documentation committed in `c39ff7f`; `backend/` committed as the Phase 1 checkpoint |
-| Documentation (CLAUDE.md, ARCHITECTURE.md, RESEARCH_PLAN.md, README.md) | Committed |
-| Frontend | Not started |
-| Backend | Phase 2 engines plus Phase 3 REST API under `/api/v1` (auth, users/me, trips, budget, tasks and dependencies, accountability readiness/recovery/apply, notifications, feedback). Ownership enforced by `TripAccessService` (other users' resources return 404) |
-| Database / Flyway | `V1`, `V2` and `V3__security_notifications_feedback.sql` written; **none verified against a real MySQL server** (a MySQL service exists locally but no credentials were available). Run `MySqlSchemaValidationTest` with `DB_URL`/`DB_USERNAME`/`DB_PASSWORD` set to a throwaway schema |
-| AI service | Not started |
-| Authentication | Implemented: BCrypt passwords, HS256 JWT (`JWT_SECRET` required, >= 32 bytes, no default; startup fails without it), explicit CORS origins. No refresh tokens, logout/revocation, rate limiting or account lockout yet |
-| RAG / FAISS | Not started (deferred by design) |
-| Research (DTRR) | Plan drafted; literature review not started. Prototype implemented and compared with two baselines on **4 hand-made synthetic scenarios** (`EvaluationBenchmarkRunner`, output `backend/target/dtrr-benchmark-results.csv`). Illustrative only: ground truth is author-assigned, parameters are unfitted design choices, and nothing here supports a novelty or accuracy claim |
+**Not verified / limits:**
+- V1-V3 have still **never run against MySQL**; Hibernate `ddl-auto=validate` against the entities is unverified. Spring API tests use in-memory repositories.
+- The Spring adapter was tested against a fake FastAPI (JDK HTTP server) and the real FastAPI was tested separately; the two **have not been run together end-to-end** (the backend cannot start without MySQL and `JWT_SECRET`).
+- **FAISS is not active on this machine**: `faiss-cpu` has no wheel for Python 3.15.2 (`pip index versions faiss-cpu` finds nothing). The service uses the exact NumPy cosine fallback and reports `vector_backend` in `/health`. The FAISS code path (`faiss.IndexFlatIP`) is written but **untested here**.
+- The **external OpenAI-compatible LLM/embedding path is untested against a real provider** (no key). It is covered only by stubbed unit tests; all demos and tests run on the offline TF-IDF / rule-based fallback.
+- Recommendation weights (interest .30, budget .20, duration .15, season .10, mood .10, semantic .15) and the RAG thresholds (cosine >= 0.15, term coverage >= 0.50) are **unvalidated design choices**. The threshold was set from 13 hand-written questions (answerable >= 0.22, out-of-domain <= 0.10); that is a tiny sample, not a tuned or evaluated result. No accuracy, precision or user-study claims are made.
+- Destination and knowledge content is hand-written, qualitative and **not authoritative** (visa, permit, price and season facts must be checked with official sources). Destination `budget_tier` is a qualitative label, not a price.
+- Not built: rate limiting on AI endpoints, caching, streaming, conversation memory, frontend, scheduled alerts.
 
 ## Phase 2 known limits and open decisions
 
@@ -42,6 +39,16 @@ Phases 1 and 2 are committed (`72cf191`, `01cf00b`). Phase 3 adds `V3__security_
 - **Test strategy:** no Testcontainers/Docker or H2 is available or approved, so API tests use test-only in-memory repositories; real-database verification relies on the opt-in `MySqlSchemaValidationTest`. A decision on Testcontainers vs. a CI MySQL service is still open.
 - Not built: refresh tokens, password reset, e-mail verification, account lockout/rate limiting, pagination, OpenAPI docs, scheduled (non-manual) alert dispatch.
 
+## Phase 4 decisions and contract
+
+- **Boundary:** React -> Spring only; Spring -> FastAPI only; FastAPI has no DB access. AI output is advisory: the AI endpoints return JSON and never write to the database (a test compares tasks and budget before and after `explain-readiness`).
+- **Spring endpoints** (all authenticated): `POST /api/v1/ai/recommend-destinations`, `POST /api/v1/ai/ask`, `GET /api/v1/trips/{tripId}/ai/explain-readiness`. The last path follows the OBJECTIVE text; the STEP 4 text listed it under `/api/v1/ai`, which was not followed.
+- **Failure behaviour:** connect 2s / read 10s timeouts (`AI_CONNECT_TIMEOUT_MS`, `AI_READ_TIMEOUT_MS`). Connection refusal, timeout, 4xx/5xx or an invalid body -> HTTP 503 `AI_SERVICE_UNAVAILABLE`. `explain-readiness` instead returns 200 with `source: DETERMINISTIC_FALLBACK`, built from the Spring-computed report. Responses are shape-validated (<= 3 recommendations, score 0-100, grounded answers must cite sources).
+- **Config (env only):** Spring: `AI_SERVICE_URL` (default `http://localhost:8001`), `AI_SERVICE_INTERNAL_TOKEN`. FastAPI: `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, `EMBEDDING_MODEL`, `AI_SERVICE_INTERNAL_TOKEN`, `DATA_DIR`, `RAG_*`. The two internal tokens must match. If the token is unset the check is disabled (local development only). No secrets in the repository; `.env.example` has empty placeholders.
+- **Data sent to the AI service:** the user's query/question, stored travel-preference JSON, and a readiness snapshot (scores, task titles, derived reasons, budget shortfall, currency). No e-mail address, name or user id is sent. Task titles are user-entered text and are treated as untrusted by the AI service (schema validation; LLM output length-checked).
+- **New Python dependencies:** fastapi, uvicorn, pydantic, httpx, numpy, pytest; `faiss-cpu` is listed for Python < 3.14 only. No LangChain or other orchestration framework. No new Java dependencies (the JDK `HttpServer` is used only in tests).
+- **Open:** how FastAPI is started alongside Spring for demos (`uvicorn app.main:create_app --factory --port 8001` works), and whether to evaluate recommendation/RAG quality on a labelled set before any quality claims are made.
+
 ## Verified environment
 
 Checked on 2026-10-29 by running version commands in the project shell (Windows 11):
@@ -61,8 +68,8 @@ Checked on 2026-10-29 by running version commands in the project shell (Windows 
 - [ ] Decide build tool; install Maven (or use Maven wrapper generated by Spring Initializr / Gradle wrapper).
 - [ ] Install/verify a MySQL server (version to be chosen; MySQL 8.x assumed) and create a dev database and least-privilege user. Not yet verified.
 - [ ] Confirm Node.js v26 is acceptable for Vite/React tooling; consider an LTS release if compatibility problems appear.
-- [ ] Confirm Python 3.15 is supported by FastAPI, Pydantic and (later) FAISS wheels; FAISS availability on this Python/Windows combination is **unverified**. Consider a more established Python version if not.
-- [ ] Decide repository hosting (GitHub) — not created.
+- [x] Python 3.15.2 runs FastAPI 0.165, Pydantic 2.14, NumPy 2.5 and pytest 9 (verified). **FAISS is not installable on 3.15** (no `faiss-cpu` wheel). To use real FAISS, create the venv with Python 3.10-3.13 and `pip install faiss-cpu`; the service picks it up automatically and logs the backend.
+- [x] Repository hosting: GitHub `anuragpunnamaraju31/TravelAccountabilityPlatform`; `main` pushed with `--force-with-lease` pinned to the initial README commit `c46eb6a`, which was replaced.
 - [ ] Review and accept the documentation set.
 
 ## Next implementation step

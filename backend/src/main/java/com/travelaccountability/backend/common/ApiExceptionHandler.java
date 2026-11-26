@@ -1,5 +1,6 @@
 package com.travelaccountability.backend.common;
 
+import com.travelaccountability.backend.integration.AiServiceUnavailableException;
 import com.travelaccountability.backend.task.DependencyCycleException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -32,6 +33,12 @@ public class ApiExceptionHandler {
 	ResponseEntity<ApiError> handleCycle(DependencyCycleException e) {
 		return respond(HttpStatus.BAD_REQUEST, "DEPENDENCY_CYCLE",
 				"This dependency would create a cycle between tasks.", Map.of("cycle", e.getCycle()));
+	}
+
+	@ExceptionHandler(AiServiceUnavailableException.class)
+	ResponseEntity<ApiError> handleAiUnavailable(AiServiceUnavailableException e) {
+		return respond(HttpStatus.SERVICE_UNAVAILABLE, "AI_SERVICE_UNAVAILABLE",
+				"The AI assistant is temporarily unavailable. Core planning features are not affected.", null);
 	}
 
 	@ExceptionHandler(CurrencyMismatchException.class)

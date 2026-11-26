@@ -95,7 +95,8 @@ db-data/
 *.index
 *.pkl
 ai-service/data/
-models/
+/models/
+/ai-service/models/
 
 # ---- Logs and temp ----
 *.log

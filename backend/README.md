@@ -38,6 +38,7 @@ $env:DB_URL = "jdbc:mysql://localhost:3306/travel_accountability"
 $env:DB_USERNAME = "tap_app"
 $env:DB_PASSWORD = "<the-password-you-chose>"
 $env:JWT_SECRET = "<at-least-32-random-characters>"   # required; the app refuses to start without it
+# optional AI service: AI_SERVICE_URL (default http://localhost:8001), AI_SERVICE_INTERNAL_TOKEN (must match the AI service)
 # optional: CORS_ALLOWED_ORIGINS, JWT_EXPIRATION_MINUTES, NOTIFICATION_EMAIL_FROM, SPRING_MAIL_HOST/PORT/USERNAME/PASSWORD
 cd backend
 .\mvnw.cmd spring-boot:run
