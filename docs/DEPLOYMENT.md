@@ -106,7 +106,7 @@ Quick trial without a domain: `cloudflared tunnel --url http://localhost:8080` p
 - [ ] `CORS_ALLOWED_ORIGINS` lists only your real frontend origin(s).
 - [ ] MySQL port is not published (it is not, in the provided compose file).
 - [ ] Back up the `mysql-data` volume.
-- [ ] Rate limiting / WAF rules in Cloudflare for `/api/v1/auth/*` (not provided by this repository).
+- [ ] Set `RATE_LIMIT_CLIENT_IP_HEADER=CF-Connecting-IP` when the API is behind Cloudflare Tunnel. The backend limits `/api/v1/auth/**` to `AUTH_RATE_LIMIT_PER_MINUTE` (default 20) requests per client IP and answers 429 `RATE_LIMITED`; without the header every user behind the tunnel shares one bucket. The limiter is in-memory per backend instance. Add Cloudflare WAF/rate rules as a second layer (not provided by this repository).
 - [ ] SMTP is optional: without `SPRING_MAIL_HOST` and `NOTIFICATION_EMAIL_FROM`, alert dispatches are only recorded as "logged".
 
 ## Troubleshooting

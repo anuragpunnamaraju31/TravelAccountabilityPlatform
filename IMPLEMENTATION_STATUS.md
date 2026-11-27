@@ -25,7 +25,7 @@ Phase 6 not verified / limits:
 - The INR rate card, starter-task offsets/lead times and the permit keyword list are unvalidated heuristics. The frontend keeps a generated copy of the destination catalogue (`frontend/src/data/destinations.ts`) for the landing page, photos and quick-pick; it can drift from the dataset if one is edited without regenerating.
 - The map needs internet access for OpenStreetMap tiles (pins and popups still work offline over a blank background). OSM's tile usage policy applies; heavy traffic would need a different tile provider.
 - Interactive behaviour (Leaflet click-to-pin, the real tile layer, responsive layout) has only been checked in jsdom, not in a browser.
-- `npm audit` still reports the two moderate `react-router` 6.x advisories noted under Phase 5.
+- Hardening (2026-11-27): `react-router-dom` upgraded 6.30 -> 7.18.7; `npm audit` reports 0 vulnerabilities and tsc, eslint, vitest (45) and build pass (not exercised in a browser). `/api/v1/auth/**` has an in-memory sliding-window rate limiter (20 requests/minute per client IP, 429 `RATE_LIMITED`, `Retry-After` header; `SlidingWindowRateLimiterTest`, `AuthRateLimitTest`). Limits: per-instance memory only, resets on restart, and the client IP is the socket address unless `RATE_LIMIT_CLIENT_IP_HEADER` is set (needed behind Cloudflare Tunnel). The backend suite is now 142 tests, 1 skipped.
 
 **Phase 5 - Frontend (React/TypeScript/Vite), 60-scenario DTRR benchmark, Docker/Cloudflare packaging: implemented, awaiting user review (uncommitted; Phase 6 builds on it).**
 

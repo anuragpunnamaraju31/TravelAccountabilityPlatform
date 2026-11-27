@@ -28,7 +28,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 				+ "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration,"
 				+ "org.springframework.boot.data.jpa.autoconfigure.JpaRepositoriesAutoConfiguration,"
 				+ "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration",
-		"app.jwt.secret=" + ApiTestBase.TEST_ONLY_JWT_SECRET })
+		"app.jwt.secret=" + ApiTestBase.TEST_ONLY_JWT_SECRET,
+		"app.rate-limit.auth-requests-per-minute=100000" })
 @AutoConfigureMockMvc
 @Import(InMemoryPersistenceConfig.class)
 public abstract class ApiTestBase {

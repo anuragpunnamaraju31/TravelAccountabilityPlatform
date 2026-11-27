@@ -38,8 +38,11 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, ObjectMapper mapper)
-			throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService, ObjectMapper mapper,
+			Clock clock, @Value("${app.rate-limit.auth-requests-per-minute}") int authLimitPerMinute,
+			@Value("${app.rate-limit.client-ip-header:}") String clientIpHeader) throws Exception {
+		AuthRateLimitFilter rateLimit = new AuthRateLimitFilter(
+				new SlidingWindowRateLimiter(authLimitPerMinute, 60_000L, clock::millis), mapper, clientIpHeader);
 		http.csrf(csrf -> csrf.disable()) // stateless bearer-token API: no cookies, hence no CSRF surface
 				.cors(Customizer.withDefaults())
 				.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -51,6 +54,7 @@ public class SecurityConfig {
 						.authenticationEntryPoint((req, res, ex) -> write(res, mapper, 401, "UNAUTHENTICATED",
 								"Authentication required."))
 						.accessDeniedHandler((req, res, ex) -> write(res, mapper, 403, "FORBIDDEN", "Access denied.")))
+				.addFilterBefore(rateLimit, UsernamePasswordAuthenticationFilter.class)
 				.addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}
