@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class DefaultBudgetCalculatorTest {
 
-	private final BudgetCalculator calculator = new DefaultBudgetCalculator();
+	private final BudgetCalculator calculator = new DefaultBudgetCalculator(BudgetRateCard.notional());
 
 	private static BudgetRequest request(int days, int travelers, TravelMode mode, AccommodationTier acc, String reserve) {
 		return new BudgetRequest("eur", days, travelers, mode, acc, new BigDecimal(reserve));
@@ -129,5 +129,25 @@ class DefaultBudgetCalculatorTest {
 				.isInstanceOf(IllegalArgumentException.class);
 		assertThatThrownBy(() -> e.highestAffordableTier(recommended, "USD"))
 				.isInstanceOf(CurrencyMismatchException.class);
+	}
+
+	@Test
+	void defaultRateCardIsCalibratedForIndianRupeesAndStaysInPlausibleRanges() {
+		BudgetEstimate e = new DefaultBudgetCalculator().calculate(new BudgetRequest("INR", 4, 2, TravelMode.TRAIN,
+				AccommodationTier.BUDGET, new java.math.BigDecimal("0.10")));
+		BigDecimal recommended = e.tiers().get(BudgetTier.RECOMMENDED).total();
+		// train 2*2,500 + stay 3 nights*2,000 + food 2*4*800 + local 2*4*300 + activities 2*4*600 = 5,000+6,000+6,400+2,400+4,800
+		assertThat(e.tiers().get(BudgetTier.RECOMMENDED).byCategory().get(BudgetCategory.TRANSPORTATION))
+				.isEqualByComparingTo("5000.00");
+		assertThat(e.tiers().get(BudgetTier.RECOMMENDED).byCategory().get(BudgetCategory.ACCOMMODATION))
+				.isEqualByComparingTo("6000.00");
+		assertThat(recommended).isBetween(new BigDecimal("20000"), new BigDecimal("40000"));
+		// flights cost more than trains, luxury more than a hostel, premium more than minimum
+		BudgetRequest flight = new BudgetRequest("INR", 4, 2, TravelMode.FLIGHT, AccommodationTier.LUXURY, new BigDecimal("0.10"));
+		BudgetRequest hostel = new BudgetRequest("INR", 4, 2, TravelMode.BUS, AccommodationTier.HOSTEL, new BigDecimal("0.10"));
+		BudgetCalculator c = new DefaultBudgetCalculator();
+		assertThat(c.calculate(flight).tiers().get(BudgetTier.RECOMMENDED).total())
+				.isGreaterThan(c.calculate(hostel).tiers().get(BudgetTier.RECOMMENDED).total());
+		assertThat(e.tiers().get(BudgetTier.PREMIUM).total()).isGreaterThan(e.tiers().get(BudgetTier.MINIMUM).total());
 	}
 }

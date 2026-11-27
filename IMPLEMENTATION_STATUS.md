@@ -1,21 +1,57 @@
 # IMPLEMENTATION STATUS
 
-Last updated: 2026-11-26
+Last updated: 2026-11-27 (Phase 6 + live MySQL verification, regional recommender, paper draft)
 
 ## Current status
 
-**Phase 4 - Dataset, AI service (FastAPI), RAG, Spring AI adapter: implemented in the working tree, awaiting user review (uncommitted).**
+**Phase 6 - Indian-standard defaults, starter timeline, verifiable completion, departure gate, landing page and maps: implemented in the working tree, awaiting user review (uncommitted, together with Phase 5).**
 
-Phases 1-3 are committed and pushed to `origin/main` (`72cf191`, `01cf00b`, `0b870aa`). Phase 4 adds `data/` (18 destinations, 6 knowledge documents), the `ai-service/` FastAPI project, and the Spring `integration` package with three AI endpoints. Results: `pytest` in `ai-service/` **29 passed**; `./mvnw test` in `backend/` **118 tests, 0 failures, 1 skipped** (`MySqlSchemaValidationTest`, needs a real MySQL). The AI service was also started with uvicorn and exercised over HTTP (health, token check, RAG, recommend).
+What changed:
+- `V4__task_verification_and_indian_defaults.sql` (V1-V3 untouched): `tasks.verification_reference`, `tasks.verified_at`, `trips.destination_lat`, `trips.destination_lng`; entities updated.
+- INR is the default currency; `BudgetRateCard.defaults()` is an INR rate card (documented, rounded planning assumptions, **not** sourced prices); the original unit-less card is kept as `BudgetRateCard.notional()` for arithmetic tests. Production recovery uses `RecoveryParameters.inr()` (minimum expedite fee 500); the benchmark and planner unit tests keep `defaults()` so the 60-scenario results are unchanged. The calculator ignores the currency code: choosing a non-INR currency applies the INR numbers unconverted (the wizard warns).
+- `StarterTaskTimelineGenerator` creates a 5-task dependency diamond on trip creation (default on; `autoGenerateTasks:false` disables), tailored to travel mode, accommodation tier and a permit keyword heuristic; deadlines are computed backwards from departure and clamped to today.
+- Verifiable completion: completing a mandatory HIGH/CRITICAL task requires `verificationReference` (400 `VERIFICATION_REFERENCE_REQUIRED`); `verifiedAt` is stamped; reopening clears the proof. Prerequisite check (409) is evaluated before the proof check.
+- Departure gate: moving a trip to `READY` or `IN_PROGRESS` returns 409 `DEPARTURE_GATE_BLOCKED` with `details.blockingTasks`/`blockingTaskTitles` while any mandatory task is unfinished, blocked, overdue, or completed without required proof. New status `IN_PROGRESS`; a started trip can only be completed or cancelled. A trip with zero mandatory tasks passes the gate.
+- Data: `data/destinations/destinations.json` is now 18 Indian destinations (the 6 international ones were removed; 6 Indian ones added) with `state`, `nearest_hub`, `latitude`, `longitude`, `image_url`; new knowledge document `07-india-domestic-travel-essentials.md`; the IRCTC window in document 05 was corrected to the current ~60 days. FastAPI and Spring pass state, coordinates, image, hub, budget tier and ideal duration through to React.
+- Frontend: public landing page at `/` (authenticated users go to `/dashboard`), `formatINR` (Indian grouping), `DestinationImage` with gradient fallback, Leaflet/OpenStreetMap `DestinationMap` (wizard Path B pins, Path A click-to-pin, workspace pin), quick-pick destination chips, proof dialog and "Verified (Ref: ...)" badge, "Start Trip" button with gate blocker list and "Trip Active - Bon Voyage!" state. `leaflet` and `@types/leaflet` were added (justified: requested; OSM tiles, no API key). The two map pages are lazy-loaded.
 
-**Not verified / limits:**
-- V1-V3 have still **never run against MySQL**; Hibernate `ddl-auto=validate` against the entities is unverified. Spring API tests use in-memory repositories.
+Regional recommender: queries naming South/North(Himalayas)/West/East-Northeast India restrict the pool to that macro-region's catalogue states (keyword matching; applies only when >=3 destinations match). `pytest` is now **37 passed**.
+
+Results: `./mvnw test` **135 tests, 0 failures, 1 skipped** (MySQL-only test); `pytest` in `ai-service/` **33 passed**; frontend `tsc`, `eslint`, `npm run build` clean and `vitest` **45 passed**. A live FastAPI smoke test (real HTTP on :8001) passed: health, `/ai/recommend` (coordinates, state, hub, budget tier and duration present for all three results; each returned image URL resolved to `image/jpeg`), and `/ai/rag/ask` (grounded IRCTC/Tatkal answer citing document 07, a permit question, and an out-of-domain refusal).
+
+Phase 6 not verified / limits:
+- **Verified against live MySQL (2026-11-27):** the backend was started against a real MySQL with `spring.flyway.enabled=true` and `spring.jpa.hibernate.ddl-auto=validate` (Flyway V1-V4 applied, Hibernate `validate` passed on all entities, as reported by the maintainer who ran the stack). A scripted live run through the real stack (MySQL + Spring Boot :8080 + FastAPI :8001 + Vite :5173) passed **48/48 HTTP checks**: health, register/login/`users/me`, Top-3 recommendation, trip creation with 5 starter tasks and INR budget, `DEPENDENCY_CYCLE`, `DEPARTURE_GATE_BLOCKED`, `VERIFICATION_REFERENCE_REQUIRED`, completion with proof and `verifiedAt`, Start Trip, grounded and refused RAG, cross-user 404s, frontend reachability. Not covered: the `MySqlSchemaValidationTest` is still skipped in `./mvnw test` (the live run is the evidence, not an automated test), and the browser UI was not exercised (only HTTP reachability and jsdom tests).
+- Image URLs are hot-linked from Wikimedia Commons (`Special:FilePath`); they resolved when checked on 2026-11-27 but are third-party and licences vary per file (credit is stored per destination). The UI falls back to a gradient card if an image fails. Coordinates come from Wikipedia except Rann of Kutch (Dhordo, 23.83N 69.68E), which was entered from general knowledge and is approximate. Destination text, permit notes (they say rules differ for Indian citizens and foreign nationals and must be checked officially) and the "typical" budget tiers are hand-written and not authoritative.
+- The INR rate card, starter-task offsets/lead times and the permit keyword list are unvalidated heuristics. The frontend keeps a generated copy of the destination catalogue (`frontend/src/data/destinations.ts`) for the landing page, photos and quick-pick; it can drift from the dataset if one is edited without regenerating.
+- The map needs internet access for OpenStreetMap tiles (pins and popups still work offline over a blank background). OSM's tile usage policy applies; heavy traffic would need a different tile provider.
+- Interactive behaviour (Leaflet click-to-pin, the real tile layer, responsive layout) has only been checked in jsdom, not in a browser.
+- `npm audit` still reports the two moderate `react-router` 6.x advisories noted under Phase 5.
+
+**Phase 5 - Frontend (React/TypeScript/Vite), 60-scenario DTRR benchmark, Docker/Cloudflare packaging: implemented, awaiting user review (uncommitted; Phase 6 builds on it).**
+
+Phases 1-4 are committed and pushed to `origin/main` (latest: `fc96f94`, Phase 4). Phase 5 adds:
+- `frontend/`: login/register (demo quick-fill only in dev or with `VITE_ENABLE_DEMO=true`), dashboard, trip wizard (Path A known destination / Path B natural-language recommendations with per-dimension score bars and a live four-tier budget preview), trip workspace with four tabs (Accountability & DTRR, Task Plan with cycle-path display, Budget, Knowledge/Alerts/Feedback), profile. The frontend calls only Spring Boot `/api/v1/**` through one Axios client with a JWT interceptor and computes no readiness, cycle or budget values.
+- Backend: stateless `POST /api/v1/budget/preview` (reuses `BudgetCalculator`) so the wizard can show tier estimates before a trip exists.
+- `EvaluationBenchmarkRunner` expanded to 60 synthetic scenarios (4 classes x 15) and B1/B2/DTRR comparison; writes `target/dtrr-benchmark-results.csv` and `target/dtrr-benchmark-summary.csv`.
+- `backend/Dockerfile`, `ai-service/Dockerfile`, `frontend/Dockerfile`, root `docker-compose.yml`, `.env.example`, `docs/DEPLOYMENT.md`.
+
+Results: `./mvnw test` in `backend/` **121 tests, 0 failures, 1 skipped** (`MySqlSchemaValidationTest`, needs MySQL). `frontend/`: `tsc --noEmit`, `eslint`, `npm run build` clean; `vitest` **23 passed** (API client interceptor, ProtectedRoute, wizard, task/cycle display, recovery confirm flow, RAG refusal, feedback gating). The Phase 4 `pytest` result (29 passed) is unchanged; the AI service was not modified.
+
+**Phase 5 not verified / limits:**
+- **Docker images and `docker-compose.yml` have never been built or run** (no Docker on the development machine). The Cloudflare Pages and Tunnel steps in `docs/DEPLOYMENT.md` are unexecuted instructions.
+- The frontend has been tested only with mocked API modules; it has **not been run against a live backend or in a real browser**, and there are no end-to-end tests.
+- `npm audit` reports 2 moderate advisories in `react-router`/`react-router-dom` 6.x (open redirect via backslash in `<Link>`/`useNavigate`; SSR-hydration constructor injection). The only fix offered is a breaking upgrade to v7, which was not taken because the brief specified React Router v6. This SPA does not use SSR hydration; the redirect issue should be reviewed before public deployment. Decision for the user.
+- **Benchmark caveats (important for any paper):** the 60 scenarios are synthetic, generated from seeded random parameters, and ground truth is assigned *by construction* by the same author who wrote DTRR. DTRR's perfect trip-level precision/recall/F1 (1.0) is therefore expected and is **not independent validation**; B2 (deadline-only) is silent by design. Classes are imbalanced (45 at-risk vs 15 normal), DTRR parameters are unfitted, and latency is a single-machine JIT-warmed average, indicative only. Recovery feasibility is the share of at-risk scenarios with at least one feasible, independently re-validated action (DTRR 97.8%).
+- Frontend dependency versions: TypeScript is pinned to `~5.9` because typescript-eslint does not yet support TS 7. Tailwind v4, Vitest, Testing Library, ESLint are dev tooling; no UI kit or state library was added.
+
+**Phase 4 not verified / limits:**
+- *(Superseded: Flyway V1-V4 and Hibernate `validate` were later verified against live MySQL; see Phase 6.)* Spring API tests use in-memory repositories.
 - The Spring adapter was tested against a fake FastAPI (JDK HTTP server) and the real FastAPI was tested separately; the two **have not been run together end-to-end** (the backend cannot start without MySQL and `JWT_SECRET`).
 - **FAISS is not active on this machine**: `faiss-cpu` has no wheel for Python 3.15.2 (`pip index versions faiss-cpu` finds nothing). The service uses the exact NumPy cosine fallback and reports `vector_backend` in `/health`. The FAISS code path (`faiss.IndexFlatIP`) is written but **untested here**.
 - The **external OpenAI-compatible LLM/embedding path is untested against a real provider** (no key). It is covered only by stubbed unit tests; all demos and tests run on the offline TF-IDF / rule-based fallback.
 - Recommendation weights (interest .30, budget .20, duration .15, season .10, mood .10, semantic .15) and the RAG thresholds (cosine >= 0.15, term coverage >= 0.50) are **unvalidated design choices**. The threshold was set from 13 hand-written questions (answerable >= 0.22, out-of-domain <= 0.10); that is a tiny sample, not a tuned or evaluated result. No accuracy, precision or user-study claims are made.
 - Destination and knowledge content is hand-written, qualitative and **not authoritative** (visa, permit, price and season facts must be checked with official sources). Destination `budget_tier` is a qualitative label, not a price.
-- Not built: rate limiting on AI endpoints, caching, streaming, conversation memory, frontend, scheduled alerts.
+- Not built: rate limiting on AI endpoints, caching, streaming, conversation memory, scheduled alerts.
 
 ## Phase 2 known limits and open decisions
 

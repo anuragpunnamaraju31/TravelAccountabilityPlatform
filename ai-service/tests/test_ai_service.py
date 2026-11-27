@@ -106,8 +106,8 @@ def test_top3_ranking_and_score_breakdown_are_consistent(client):
             "interest_overlap", "budget_compatibility", "duration_fit", "season_fit",
             "energy_mood_match", "semantic_similarity"}
         assert rec["explanation"] and rec["highlights"]
-    # a low-budget, quiet, 3-day couple trip should not put premium, long-haul Kyoto on top
-    assert recs[0]["destination_id"] != "kyoto"
+    # the quiet, low-budget couple query should not surface the most strenuous high-altitude trek first
+    assert recs[0]["destination_id"] not in {"spiti_valley", "leh_ladakh"}
     assert body["context"]["budget_tier"] == "MINIMUM" and body["shortlist_size"] >= 3
 
 
@@ -118,7 +118,7 @@ def test_recommendation_responds_to_the_request(client):
     assert top("beach holiday with friends, nightlife, winter, 4 days") == "goa"
     # Both are defensible for a mountain trek: Manali carries the hill-station tag, Leh fits 8 days.
     mountain = client.post("/ai/recommend", json={"query": "long adventure trek in the mountains for 8 days in summer"})
-    assert {"leh_ladakh", "manali"} <= {r["destination_id"] for r in mountain.json()["recommendations"]}
+    assert len({"leh_ladakh", "manali", "spiti_valley"} & {r["destination_id"] for r in mountain.json()["recommendations"]}) >= 2
     assert top("heritage palaces and forts with family in winter") in {"jaipur", "udaipur"}
 
 
@@ -127,7 +127,8 @@ def test_scope_and_preferences_are_honoured(client):
                                            "preferences": {"interests": ["beaches"]}}).json()
     assert r["context"]["interests"] == ["beaches", "relaxation"] or "beaches" in r["context"]["interests"]
     intl = client.post("/ai/recommend", json={"query": "food and culture trip abroad"}).json()
-    assert all(x["country"] != "India" for x in intl["recommendations"])
+    # the catalogue is India-only now: the service says so instead of silently ignoring the request
+    assert all(x["country"] == "India" and "Indian destinations only" in x["explanation"] for x in intl["recommendations"])
     dom = client.post("/ai/recommend", json={"query": "food trip within India"}).json()
     assert all(x["country"] == "India" for x in dom["recommendations"])
 
@@ -257,3 +258,93 @@ def test_local_embeddings_are_deterministic():
     corpus = ["visa lead time", "beach holiday"]
     a.fit(corpus), b.fit(corpus)
     assert (a.embed(["visa lead time"]) == b.embed(["visa lead time"])).all()
+
+
+# ----------------------------------------------------------------------------- Indian dataset (Phase 6)
+
+
+def test_dataset_is_18_indian_destinations_with_valid_coordinates_hubs_and_images():
+    from app.vectorstore.faiss_store import load_destinations
+
+    destinations = load_destinations(OFFLINE.data_dir)
+    assert len(destinations) == 18 and len({d.id for d in destinations}) == 18
+    for d in destinations:
+        assert d.country == "India" and d.state and d.nearest_hub
+        assert 6.0 <= d.latitude <= 37.5 and 68.0 <= d.longitude <= 98.0, d.id
+        assert d.image_url.startswith("https://commons.wikimedia.org/wiki/Special:FilePath/"), d.id
+    ids = {d.id for d in destinations}
+    assert {"alleppey", "gokarna", "spiti_valley", "pondicherry", "rann_of_kutch", "shillong_cherrapunji"} <= ids
+    assert not ids & {"bali", "bangkok", "singapore", "dubai", "kyoto", "lisbon"}
+    by_id = {d.id: d for d in destinations}
+    for permit_destination in ("leh_ladakh", "spiti_valley", "andaman", "rann_of_kutch"):
+        assert "permit" in by_id[permit_destination].visa_and_prep_notes.lower(), permit_destination
+
+
+def test_recommendations_carry_state_coordinates_image_and_card_fields_end_to_end(client):
+    body = client.post("/ai/recommend", json={"query": "relaxing backwaters houseboat trip for a couple in winter, 3 days"}).json()
+    recs = body["recommendations"]
+    assert len(recs) == 3
+    assert "alleppey" in {r["destination_id"] for r in recs}
+    for r in recs:
+        assert r["country"] == "India" and r["state"] and r["region"] == r["state"]
+        assert 6.0 <= r["latitude"] <= 37.5 and 68.0 <= r["longitude"] <= 98.0
+        assert r["image_url"].startswith("https://") and r["nearest_hub"]
+        assert r["budget_tier"] in {"MINIMUM", "RECOMMENDED", "COMFORTABLE", "PREMIUM"}
+        assert len(r["ideal_duration_days"]) == 2
+
+
+def test_new_indian_destinations_are_reachable_by_intent(client):
+    def top3(query: str) -> set[str]:
+        return {r["destination_id"] for r in client.post("/ai/recommend", json={"query": query}).json()["recommendations"]}
+
+    assert "rann_of_kutch" in top3("photography of a white salt desert and handicraft culture in winter")
+    assert "spiti_valley" in top3("remote adventure with monasteries and stargazing for 8 days in summer")
+    assert top3("quiet beaches and temple town backpacker budget for 3 days in winter") & {"gokarna", "goa"}
+
+
+def test_rag_knows_indian_irctc_window_permits_and_inr_budgeting(client):
+    def sources(question: str) -> set[str]:
+        body = client.post("/ai/rag/ask", json={"question": question}).json()
+        assert body["grounded"] is True, body
+        return {s["id"] for s in body["sources"]}
+
+    assert any(s.startswith("kb:07-india") for s in sources("How many days before can I book IRCTC train tickets and what is Tatkal?"))
+    assert any(s.startswith("kb:07-india") for s in sources("Do I need a permit for Ladakh or Spiti and which ID should I carry?"))
+    answer = client.post("/ai/rag/ask", json={"question": "How many days before can I book IRCTC train tickets?"}).json()["answer"]
+    assert "60" in answer
+
+
+def test_regional_queries_are_matched_to_macro_regions_deterministically():
+    from app.services.recommender import detect_regions
+
+    assert detect_regions("South India hill station") == ["south"]
+    assert detect_regions("trek in the Himalayas") == ["north"]
+    assert detect_regions("a week in western India") == ["west"]
+    assert detect_regions("north-east getaway") == ["east_northeast"]
+    assert detect_regions("quiet beach holiday") == []
+    assert detect_regions(None) == []
+
+
+def test_south_india_hill_station_ranks_south_destinations_first(client):
+    south = {"Kerala", "Karnataka", "Tamil Nadu", "Puducherry", "Andhra Pradesh", "Telangana"}
+    body = client.post("/ai/recommend", json={"query": "South India hill station"}).json()
+    recs = body["recommendations"]
+    assert [r["state"] in south for r in recs] == [True, True, True]
+    assert {"munnar", "coorg"} <= {r["destination_id"] for r in recs}
+    assert "region you asked for" in recs[0]["explanation"]
+
+
+def test_himalayan_and_west_queries_stay_inside_their_regions(client):
+    north = {"Himachal Pradesh", "Uttarakhand", "Ladakh"}
+    recs = client.post("/ai/recommend", json={"query": "Himalayas trek"}).json()["recommendations"]
+    assert all(r["state"] in north for r in recs)
+    recs = client.post("/ai/recommend", json={"query": "west India heritage trip"}).json()["recommendations"]
+    assert all(r["state"] in {"Rajasthan", "Goa", "Gujarat"} for r in recs)
+
+
+def test_region_is_ignored_when_fewer_than_three_destinations_match(client):
+    # Only Meghalaya, West Bengal and Andaman exist for the east: 3 do match, so it applies...
+    recs = client.post("/ai/recommend", json={"query": "east India trip"}).json()["recommendations"]
+    assert all(r["state"] in {"West Bengal", "Meghalaya", "Andaman and Nicobar Islands"} for r in recs)
+    # ...and a query without a region is unaffected.
+    assert "region you asked for" not in client.post("/ai/recommend", json={"query": "quiet beach"}).json()["recommendations"][0]["explanation"]

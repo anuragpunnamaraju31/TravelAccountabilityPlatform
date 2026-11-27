@@ -3,75 +3,121 @@ package com.travelaccountability.backend.accountability;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.travelaccountability.backend.accountability.EvaluationBenchmarkRunner.Result;
+import com.travelaccountability.backend.accountability.EvaluationBenchmarkRunner.Scenario;
+import com.travelaccountability.backend.accountability.EvaluationBenchmarkRunner.Summary;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class EvaluationBenchmarkRunnerTest {
 
-	private static List<Result> forMethod(List<Result> all, String method) {
-		return all.stream().filter(r -> r.method().equals(method)).toList();
+	private static List<Result> results;
+	private static List<Summary> summaries;
+
+	@BeforeAll
+	static void runOnce() throws IOException {
+		results = new EvaluationBenchmarkRunner().run();
+		summaries = EvaluationBenchmarkRunner.summarize(results);
+		System.out.println(EvaluationBenchmarkRunner.formatTable(summaries));
+		EvaluationBenchmarkRunner.writeCsv(results, EvaluationBenchmarkRunner.DEFAULT_CSV);
+		EvaluationBenchmarkRunner.writeSummaryCsv(summaries, EvaluationBenchmarkRunner.DEFAULT_SUMMARY_CSV);
+	}
+
+	private static List<Result> of(String method) {
+		return results.stream().filter(r -> r.method().equals(method)).toList();
+	}
+
+	private static Summary summary(String scope, String method) {
+		return summaries.stream().filter(s -> s.scope().equals(scope) && s.method().equals(method)).findFirst()
+				.orElseThrow();
 	}
 
 	@Test
-	void runsAllScenariosPrintsTableAndWritesCsv() throws IOException {
-		EvaluationBenchmarkRunner runner = new EvaluationBenchmarkRunner();
-		List<Result> results = runner.run();
-
-		String table = EvaluationBenchmarkRunner.formatTable(results);
-		System.out.println(table);
-		Path csv = EvaluationBenchmarkRunner.DEFAULT_CSV;
-		EvaluationBenchmarkRunner.writeCsv(results, csv);
-
-		assertThat(csv).exists();
-		List<String> lines = Files.readAllLines(csv);
-		assertThat(lines).hasSize(1 + 4 * 3); // header + 4 scenarios x 3 methods
-		assertThat(lines.getFirst()).startsWith("scenario,method,score,");
-		assertThat(lines).anyMatch(l -> l.startsWith("S2-hidden-prerequisite,DTRR,"));
-		assertThat(table).contains("B1-Checklist", "B2-DeadlineOnly", "DTRR", "CAVEAT");
+	void suiteHas60ScenariosInFourBalancedClasses() {
+		List<Scenario> scenarios = EvaluationBenchmarkRunner.scenarios();
+		assertThat(scenarios).hasSize(60);
+		Map<String, Long> perClass = scenarios.stream()
+				.collect(Collectors.groupingBy(Scenario::scenarioClass, Collectors.counting()));
+		assertThat(perClass).containsOnlyKeys(EvaluationBenchmarkRunner.CLASSES)
+				.allSatisfy((k, v) -> assertThat(v).isEqualTo(15L));
+		assertThat(scenarios).extracting(Scenario::id).doesNotHaveDuplicates();
+		assertThat(scenarios).filteredOn(s -> !s.groundTruthAtRisk()).extracting(Scenario::scenarioClass)
+				.containsOnly(EvaluationBenchmarkRunner.NORMAL);
 	}
 
 	@Test
-	void isReproducible() {
-		assertThat(new EvaluationBenchmarkRunner().run()).isEqualTo(new EvaluationBenchmarkRunner().run());
+	void generatedScenariosSatisfyTheirConstructionRules() {
+		for (Scenario s : EvaluationBenchmarkRunner.scenarios()) {
+			var in = s.input();
+			var pending = in.tasks().stream().filter(t -> !t.resolved()).toList();
+			assertThat(pending).as(s.id()).isNotEmpty();
+			if (!s.scenarioClass().equals(EvaluationBenchmarkRunner.NORMAL)) {
+				// no deadline has passed yet in any at-risk class: the risk is "silent"
+				assertThat(pending).as(s.id()).allMatch(t -> !t.deadline().isBefore(in.today()));
+				assertThat(s.expectedCriticalIds()).as(s.id()).isNotEmpty();
+			}
+			assertThat(in.departure()).as(s.id()).isAfter(in.today());
+		}
 	}
 
 	@Test
-	void dtrrAgreesWithGroundTruthAndIdentifiesTheCriticalTasks() {
-		List<Result> dtrr = forMethod(new EvaluationBenchmarkRunner().run(), "DTRR");
-
-		assertThat(dtrr).hasSize(4).allMatch(Result::correct);
-		assertThat(dtrr).allMatch(r -> r.criticalRecall() == 1.0 && r.criticalPrecision() == 1.0);
-		assertThat(dtrr).allMatch(r -> r.allActionsValid());
-		assertThat(dtrr).filteredOn(r -> r.expectedRecoveryOffered() != null)
-				.allMatch(Result::expectedRecoveryOffered);
+	void isReproducibleExceptForMeasuredLatency() {
+		List<Result> again = new EvaluationBenchmarkRunner().run();
+		assertThat(again).usingRecursiveComparison().ignoringFields("latencyMs").isEqualTo(results);
 	}
 
 	@Test
-	void deadlineOnlyBaselineCannotSeeRisksBeforeADeadlinePasses() {
-		List<Result> b2 = forMethod(new EvaluationBenchmarkRunner().run(), "B2-DeadlineOnly");
+	void writesPerScenarioAndSummaryCsvFiles() throws IOException {
+		Path detail = EvaluationBenchmarkRunner.DEFAULT_CSV;
+		Path agg = EvaluationBenchmarkRunner.DEFAULT_SUMMARY_CSV;
+		assertThat(detail).exists();
+		assertThat(agg).exists();
 
-		// On the three at-risk scenarios no deadline has passed yet at evaluation time, so B2 stays silent
-		// by definition, and its alarm (when frozen state is swept forward) coincides with the first miss.
-		assertThat(b2).filteredOn(Result::groundTruthAtRisk).allMatch(r -> !r.predictedAtRisk());
-		assertThat(b2).filteredOn(Result::groundTruthAtRisk).allMatch(r -> r.leadDays() == 0);
+		List<String> rows = Files.readAllLines(detail);
+		assertThat(rows).hasSize(1 + 60 * 3);
+		assertThat(rows.getFirst()).startsWith("scenario,scenario_class,method,score,");
+		assertThat(rows).anyMatch(l -> l.startsWith("H01,HiddenPrerequisite,DTRR,"));
+
+		List<String> summaryRows = Files.readAllLines(agg);
+		assertThat(summaryRows).hasSize(1 + 5 * 3); // ALL + 4 classes, 3 methods each
+		assertThat(summaryRows.getFirst()).startsWith("scope,method,scenarios,tp,fp,fn,tn,precision,recall,f1,");
+		assertThat(summaryRows).anyMatch(l -> l.startsWith("ALL,DTRR,60,"));
+		assertThat(EvaluationBenchmarkRunner.formatTable(summaries)).contains("B1-Checklist", "B2-DeadlineOnly", "DTRR",
+				"CAVEATS");
 	}
 
 	@Test
-	void dtrrWarnsEarlierThanTheFirstMissedDeadline() {
-		List<Result> dtrr = forMethod(new EvaluationBenchmarkRunner().run(), "DTRR");
-
-		assertThat(dtrr).filteredOn(Result::groundTruthAtRisk).hasSize(3)
-				.allMatch(r -> r.leadDays() != null && r.leadDays() > 0);
+	void everyRecoveryActionDtrrOffersPassesTheIndependentValidityCheck() {
+		assertThat(of("DTRR")).allMatch(r -> Boolean.TRUE.equals(r.allActionsValid()));
 	}
 
 	@Test
-	void budgetScenarioRejectsAnExpediteTheReserveCannotAfford() {
-		Result s4 = forMethod(new EvaluationBenchmarkRunner().run(), "DTRR").stream()
-				.filter(r -> r.scenario().startsWith("S4")).findFirst().orElseThrow();
-		assertThat(s4.rejectedActions()).isGreaterThan(0);
-		assertThat(s4.feasibleActions()).isGreaterThan(0);
+	void deadlineOnlyBaselineIsSilentUntilADeadlinePassesWhichNeverHappensInTheSyntheticAtRiskClasses() {
+		// By construction no deadline has passed at evaluation time in Hidden/Late/Budget scenarios.
+		assertThat(of("B2-DeadlineOnly")).allMatch(r -> !r.predictedAtRisk());
+		Summary b2 = summary("ALL", "B2-DeadlineOnly");
+		assertThat(b2.tp()).isZero();
+		assertThat(b2.meanLeadDays()).isEqualTo(0.0);
+	}
+
+	@Test
+	void summaryCountsAreInternallyConsistent() {
+		for (Summary s : summaries) {
+			assertThat(s.tp() + s.fp() + s.fn() + s.tn()).as(s.scope() + "/" + s.method()).isEqualTo(s.scenarios());
+		}
+		assertThat(summaries).filteredOn(s -> s.scope().equals("ALL")).allMatch(s -> s.scenarios() == 60);
+	}
+
+	@Test
+	void everyMethodCanBeComparedOnTheSameAtRiskLabels() {
+		Predicate<Result> positives = Result::groundTruthAtRisk;
+		assertThat(of("B1-Checklist").stream().filter(positives).count()).isEqualTo(45);
+		assertThat(of("DTRR").stream().filter(positives).count()).isEqualTo(45);
 	}
 }

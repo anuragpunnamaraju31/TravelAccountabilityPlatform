@@ -35,7 +35,11 @@ public final class TripDtos {
 			@DecimalMin("0.00") @Digits(integer = 10, fraction = 2) BigDecimal totalBudgetCap,
 			@Pattern(regexp = "^[A-Za-z]{3}$", message = "must be a 3-letter ISO currency code") String currencyCode,
 			Boolean generateBudget,
-			@DecimalMin("0.00") @Max(1) BigDecimal reservePercent) {
+			@DecimalMin("0.00") @Max(1) BigDecimal reservePercent,
+			@DecimalMin("-90.0") @jakarta.validation.constraints.DecimalMax("90.0") Double destinationLat,
+			@DecimalMin("-180.0") @jakarta.validation.constraints.DecimalMax("180.0") Double destinationLng,
+			/** Default true: create the dependency-aware starter task timeline. */
+			Boolean autoGenerateTasks) {
 	}
 
 	public record UpdateStatusRequest(@NotNull TripStatus status) {
@@ -44,13 +48,13 @@ public final class TripDtos {
 	public record TripResponse(long id, String title, String destinationName, String destinationCountry,
 			LocalDate startDate, LocalDate endDate, int travelerCount, TravelMode travelMode,
 			AccommodationTier accommodationTier, BudgetTier budgetTier, BigDecimal totalBudgetCap,
-			String currencyCode, TripStatus status, Instant createdAt) {
+			String currencyCode, TripStatus status, Instant createdAt, Double destinationLat, Double destinationLng) {
 
 		public static TripResponse of(Trip t) {
 			return new TripResponse(t.getId(), t.getTitle(), t.getDestinationName(), t.getDestinationCountry(),
 					t.getStartDate(), t.getEndDate(), t.getTravelerCount(), t.getTravelMode(),
 					t.getAccommodationTier(), t.getBudgetTier(), t.getTotalBudgetCap(), t.getCurrencyCode(),
-					t.getStatus(), t.getCreatedAt());
+					t.getStatus(), t.getCreatedAt(), t.getDestinationLat(), t.getDestinationLng());
 		}
 	}
 }

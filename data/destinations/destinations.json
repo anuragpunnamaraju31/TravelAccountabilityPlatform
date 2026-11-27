@@ -1,312 +1,820 @@
 {
-  "schema_version": 1,
-  "notes": "Hand-written, qualitative planning attributes for a prototype. Not authoritative: visa, permit, price and weather information changes and must be checked with official sources before travel. budget_tier uses the backend BudgetTier names (MINIMUM, RECOMMENDED, COMFORTABLE, PREMIUM) and describes the typical spending level needed for a comfortable trip, not a price.",
+  "schema_version": 2,
+  "notes": "Hand-written, qualitative planning attributes for a prototype of Indian domestic travel. Not authoritative: permit, price, road and weather information changes and must be checked with official sources before travel. budget_tier uses the backend BudgetTier names (MINIMUM, RECOMMENDED, COMFORTABLE, PREMIUM) and describes relative spending level for a comfortable trip in India, not a price. Coordinates are approximate points taken from Wikipedia; images are hot-linked from Wikimedia Commons (licences vary; see each file page).",
   "destinations": [
-    {
-      "id": "goa",
-      "name": "Goa",
-      "state_or_region": "Goa",
-      "country": "India",
-      "description": "Coastal state with lively north-coast beaches, quieter southern beaches, Portuguese-era churches and old quarters, seafood and a relaxed pace. Suits both party-minded and rest-minded travellers depending on which coast is chosen.",
-      "interests": ["beaches", "food", "nightlife", "relaxation", "heritage"],
-      "travel_styles": ["couple", "friends", "family", "solo"],
-      "ideal_duration_days": [3, 6],
-      "budget_tier": "RECOMMENDED",
-      "best_seasons": ["winter"],
-      "activities": ["beach days", "water sports", "old Goa church and heritage walk", "seafood and cafe trail", "sunset at a fort", "spice plantation visit"],
-      "energy_level": "low",
-      "crowd_level": "high",
-      "accessibility_notes": "Well connected by air and rail. Beach shacks and uneven sand are hard for wheelchairs; many resorts are step-free.",
-      "visa_and_prep_notes": "Domestic trip for Indian residents: carry photo ID. Peak season (December-January) needs early bookings. Monsoon brings rough seas and many beach shacks close."
-    },
-    {
-      "id": "jaipur",
-      "name": "Jaipur",
-      "state_or_region": "Rajasthan",
-      "country": "India",
-      "description": "The Pink City: forts, palaces, bazaars and craft traditions, easy to pair with Udaipur or Jodhpur. Dense sightseeing in a compact city.",
-      "interests": ["heritage", "culture", "shopping", "food", "photography"],
-      "travel_styles": ["couple", "family", "friends", "solo", "luxury"],
-      "ideal_duration_days": [2, 4],
-      "budget_tier": "RECOMMENDED",
-      "best_seasons": ["winter", "autumn"],
-      "activities": ["Amber Fort", "City Palace", "Hawa Mahal", "bazaar shopping", "block-printing workshop", "Rajasthani thali"],
-      "energy_level": "medium",
-      "crowd_level": "high",
-      "accessibility_notes": "Forts involve steep ramps and many steps; plan for limited mobility with a vehicle that reaches upper gates.",
-      "visa_and_prep_notes": "Domestic trip. Summer is very hot; book popular palace and fort entries in advance in winter."
-    },
-    {
-      "id": "manali",
-      "name": "Manali",
-      "state_or_region": "Himachal Pradesh",
-      "country": "India",
-      "description": "Himalayan valley town with pine forests, river walks, snow in winter and a base for adventure sports and high mountain passes in summer.",
-      "interests": ["adventure", "nature", "hill-station", "photography", "relaxation"],
-      "travel_styles": ["couple", "friends", "family", "backpacker"],
-      "ideal_duration_days": [4, 7],
-      "budget_tier": "RECOMMENDED",
-      "best_seasons": ["summer", "winter"],
-      "activities": ["Solang Valley", "river rafting", "paragliding", "old Manali cafes", "Hadimba temple", "snow activities in winter"],
-      "energy_level": "medium",
-      "crowd_level": "high",
-      "accessibility_notes": "Long mountain road journeys; motion sickness is common. Some attractions need steep walks.",
-      "visa_and_prep_notes": "Domestic trip. Road access to high passes depends on weather and season; check closures. Monsoon landslides can disrupt roads."
-    },
     {
       "id": "rishikesh",
       "name": "Rishikesh",
-      "state_or_region": "Uttarakhand",
       "country": "India",
       "description": "Riverside town on the Ganga known for yoga, meditation retreats, temples, rafting and a calm, spiritual atmosphere. Good for short, restorative trips.",
-      "interests": ["spiritual", "wellness", "adventure", "nature", "relaxation"],
-      "travel_styles": ["solo", "couple", "friends", "backpacker"],
-      "ideal_duration_days": [2, 5],
+      "interests": [
+        "spiritual",
+        "wellness",
+        "adventure",
+        "nature",
+        "relaxation"
+      ],
+      "travel_styles": [
+        "solo",
+        "couple",
+        "friends",
+        "backpacker"
+      ],
+      "ideal_duration_days": [
+        2,
+        5
+      ],
       "budget_tier": "MINIMUM",
-      "best_seasons": ["autumn", "spring", "winter"],
-      "activities": ["yoga and meditation classes", "evening Ganga aarti", "river rafting", "suspension bridge walks", "cafe hopping", "waterfall treks"],
+      "best_seasons": [
+        "autumn",
+        "spring",
+        "winter"
+      ],
+      "activities": [
+        "yoga and meditation classes",
+        "evening Ganga aarti",
+        "river rafting",
+        "suspension bridge walks",
+        "cafe hopping",
+        "waterfall treks"
+      ],
       "energy_level": "low",
       "crowd_level": "medium",
       "accessibility_notes": "Compact and walkable, but ghats and bridges involve steps; rafting needs basic fitness and swimming comfort.",
-      "visa_and_prep_notes": "Domestic trip. Rafting is usually closed during the monsoon. Dress modestly near temples and ashrams."
+      "visa_and_prep_notes": "Domestic trip. Rafting is usually closed during the monsoon. Dress modestly near temples and ashrams.",
+      "state": "Uttarakhand",
+      "nearest_hub": "Jolly Grant (Dehradun) airport about 35 km; Rishikesh and Haridwar railway stations",
+      "latitude": 30.10833,
+      "longitude": 78.29722,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Trayambakeshwar_Temple_VK.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
     },
     {
       "id": "munnar",
       "name": "Munnar",
-      "state_or_region": "Kerala",
       "country": "India",
       "description": "Tea-covered hills with cool weather, waterfalls and viewpoints; a peaceful base that pairs well with Kerala backwaters and wildlife reserves.",
-      "interests": ["nature", "hill-station", "relaxation", "photography", "wildlife"],
-      "travel_styles": ["couple", "family", "solo"],
-      "ideal_duration_days": [2, 4],
+      "interests": [
+        "nature",
+        "hill-station",
+        "relaxation",
+        "photography",
+        "wildlife"
+      ],
+      "travel_styles": [
+        "couple",
+        "family",
+        "solo"
+      ],
+      "ideal_duration_days": [
+        2,
+        4
+      ],
       "budget_tier": "RECOMMENDED",
-      "best_seasons": ["winter", "autumn"],
-      "activities": ["tea plantation walk", "Eravikulam National Park", "Mattupetty dam", "spice garden visit", "sunrise viewpoints"],
+      "best_seasons": [
+        "winter",
+        "autumn"
+      ],
+      "activities": [
+        "tea plantation walk",
+        "Eravikulam National Park",
+        "Mattupetty dam",
+        "spice garden visit",
+        "sunrise viewpoints"
+      ],
       "energy_level": "low",
       "crowd_level": "medium",
       "accessibility_notes": "Winding hill roads; most viewpoints are drive-up. Tea estate trails are uneven.",
-      "visa_and_prep_notes": "Domestic trip. Heavy monsoon rain can cause landslides; some wildlife areas close seasonally."
-    },
-    {
-      "id": "varanasi",
-      "name": "Varanasi",
-      "state_or_region": "Uttar Pradesh",
-      "country": "India",
-      "description": "One of the oldest living cities: riverfront ghats, evening rituals, temples and narrow lanes. Intense, culturally rich and deeply spiritual.",
-      "interests": ["spiritual", "culture", "heritage", "photography", "food"],
-      "travel_styles": ["solo", "couple", "family", "backpacker"],
-      "ideal_duration_days": [2, 4],
-      "budget_tier": "MINIMUM",
-      "best_seasons": ["winter", "autumn"],
-      "activities": ["sunrise boat ride", "Ganga aarti at Dashashwamedh Ghat", "old city lane walk", "Sarnath", "street food trail", "silk weaving visit"],
-      "energy_level": "medium",
-      "crowd_level": "high",
-      "accessibility_notes": "Ghats have many steps and crowded narrow lanes, which is difficult for limited mobility.",
-      "visa_and_prep_notes": "Domestic trip. Expect crowds during festivals; river levels in monsoon can flood the ghats. Use registered guides and boats."
-    },
-    {
-      "id": "udaipur",
-      "name": "Udaipur",
-      "state_or_region": "Rajasthan",
-      "country": "India",
-      "description": "Lake city with palaces, boat rides, rooftop dining and a more relaxed, romantic mood than other Rajasthan cities.",
-      "interests": ["heritage", "relaxation", "culture", "photography", "food"],
-      "travel_styles": ["couple", "luxury", "family", "friends"],
-      "ideal_duration_days": [2, 4],
-      "budget_tier": "COMFORTABLE",
-      "best_seasons": ["winter", "autumn"],
-      "activities": ["City Palace", "Lake Pichola boat ride", "lakeside rooftop dinners", "Saheliyon ki Bari", "craft shopping", "Kumbhalgarh day trip"],
-      "energy_level": "low",
-      "crowd_level": "medium",
-      "accessibility_notes": "Palace complexes include stairs and cobbles; boat boarding needs steady footing.",
-      "visa_and_prep_notes": "Domestic trip. Wedding and festival seasons push up prices; reserve lakeside stays early."
-    },
-    {
-      "id": "leh_ladakh",
-      "name": "Leh-Ladakh",
-      "state_or_region": "Ladakh",
-      "country": "India",
-      "description": "High-altitude desert with monasteries, mountain passes, blue lakes and dramatic landscapes. Rewarding but physically demanding and weather dependent.",
-      "interests": ["adventure", "nature", "spiritual", "photography", "culture"],
-      "travel_styles": ["friends", "couple", "solo", "backpacker"],
-      "ideal_duration_days": [6, 10],
-      "budget_tier": "COMFORTABLE",
-      "best_seasons": ["summer"],
-      "activities": ["Leh monasteries", "Pangong Lake", "Nubra Valley", "Khardung La drive", "stargazing", "river rafting on the Zanskar"],
-      "energy_level": "high",
-      "crowd_level": "medium",
-      "accessibility_notes": "High altitude: acclimatise for at least two days; not suitable for people with certain heart, lung or pregnancy conditions without medical advice. Long drives on rough roads.",
-      "visa_and_prep_notes": "Check permit requirements for restricted areas well before travel. Passes close in winter; book flights and vehicles early for the short summer season. Carry altitude-sickness advice from a doctor."
-    },
-    {
-      "id": "andaman",
-      "name": "Andaman Islands (Havelock)",
-      "state_or_region": "Andaman and Nicobar Islands",
-      "country": "India",
-      "description": "Island group with clear water, coral reefs, snorkelling and diving, and white-sand beaches. Remote, scenic and best for a slow, water-focused holiday.",
-      "interests": ["beaches", "adventure", "nature", "relaxation", "wildlife"],
-      "travel_styles": ["couple", "family", "friends", "luxury"],
-      "ideal_duration_days": [5, 8],
-      "budget_tier": "COMFORTABLE",
-      "best_seasons": ["winter", "spring"],
-      "activities": ["snorkelling", "scuba diving", "Radhanagar Beach", "island ferry hopping", "Cellular Jail visit", "mangrove kayaking"],
-      "energy_level": "medium",
-      "crowd_level": "medium",
-      "accessibility_notes": "Ferry transfers and jetties involve steps; weather can cancel sailings. Limited medical facilities on smaller islands.",
-      "visa_and_prep_notes": "Flights from the mainland and inter-island ferries must be booked early in peak months. Monsoon causes rough seas and cancellations. Carry ID for entry formalities."
-    },
-    {
-      "id": "hampi",
-      "name": "Hampi",
-      "state_or_region": "Karnataka",
-      "country": "India",
-      "description": "Boulder-strewn landscape with the ruins of the Vijayanagara empire: temples, bazaars and royal enclosures, plus bouldering and sunsets over the Tungabhadra.",
-      "interests": ["heritage", "culture", "adventure", "photography", "backpacker"],
-      "travel_styles": ["backpacker", "solo", "friends", "couple"],
-      "ideal_duration_days": [2, 3],
-      "budget_tier": "MINIMUM",
-      "best_seasons": ["winter", "autumn"],
-      "activities": ["Virupaksha temple", "Vittala temple stone chariot", "sunrise at Matanga Hill", "coracle ride", "bouldering", "cycling among ruins"],
-      "energy_level": "medium",
-      "crowd_level": "low",
-      "accessibility_notes": "Large open sites with uneven ground and little shade; hill viewpoints involve climbs.",
-      "visa_and_prep_notes": "Domestic trip. Summer heat is severe; carry water and sun protection. Hospet is the nearest rail head."
-    },
-    {
-      "id": "darjeeling",
-      "name": "Darjeeling",
-      "state_or_region": "West Bengal",
-      "country": "India",
-      "description": "Hill town with tea gardens, toy-train heritage and views of Kanchenjunga on clear days. Cool, quiet and scenic.",
-      "interests": ["hill-station", "nature", "relaxation", "photography", "culture"],
-      "travel_styles": ["couple", "family", "solo", "friends"],
-      "ideal_duration_days": [3, 5],
-      "budget_tier": "RECOMMENDED",
-      "best_seasons": ["spring", "autumn"],
-      "activities": ["Tiger Hill sunrise", "Darjeeling Himalayan Railway ride", "tea estate visit", "Himalayan zoo and mountaineering institute", "monastery visits"],
-      "energy_level": "low",
-      "crowd_level": "medium",
-      "accessibility_notes": "Steep streets; mist can hide the mountain views, so keep the itinerary flexible.",
-      "visa_and_prep_notes": "Domestic trip. Monsoon brings heavy rain and landslides; local strikes occasionally disrupt travel, so allow buffer days."
+      "visa_and_prep_notes": "Domestic trip. Heavy monsoon rain can cause landslides; some wildlife areas close seasonally.",
+      "state": "Kerala",
+      "nearest_hub": "Cochin International Airport about 110 km; Aluva and Ernakulam railway stations",
+      "latitude": 10.08917,
+      "longitude": 77.05972,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Munnar_Overview.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
     },
     {
       "id": "coorg",
       "name": "Coorg",
-      "state_or_region": "Karnataka",
       "country": "India",
       "description": "Coffee-plantation hills with misty viewpoints, waterfalls and homestays; a quiet nature retreat reachable from Bengaluru and Mysuru.",
-      "interests": ["nature", "relaxation", "wellness", "food", "hill-station"],
-      "travel_styles": ["couple", "family", "friends"],
-      "ideal_duration_days": [2, 4],
+      "interests": [
+        "nature",
+        "relaxation",
+        "wellness",
+        "food",
+        "hill-station"
+      ],
+      "travel_styles": [
+        "couple",
+        "family",
+        "friends"
+      ],
+      "ideal_duration_days": [
+        2,
+        4
+      ],
       "budget_tier": "RECOMMENDED",
-      "best_seasons": ["winter", "monsoon"],
-      "activities": ["coffee plantation stay", "Abbey Falls", "Raja's Seat sunset", "Dubare elephant camp", "Coorgi cuisine", "short treks"],
+      "best_seasons": [
+        "winter",
+        "monsoon"
+      ],
+      "activities": [
+        "coffee plantation stay",
+        "Abbey Falls",
+        "Raja's Seat sunset",
+        "Dubare elephant camp",
+        "Coorgi cuisine",
+        "short treks"
+      ],
       "energy_level": "low",
       "crowd_level": "low",
       "accessibility_notes": "Winding roads; many homestays are on slopes with steps.",
-      "visa_and_prep_notes": "Domestic trip. Heavy monsoon rain can close some routes; book homestays ahead for long weekends."
+      "visa_and_prep_notes": "Domestic trip. Heavy monsoon rain can close some routes; book homestays ahead for long weekends.",
+      "state": "Karnataka",
+      "nearest_hub": "Mysuru airport and railway station about 120 km; Kannur airport",
+      "latitude": 12.4208,
+      "longitude": 75.7397,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tadiandamol_Valley,_Western_Ghats.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
     },
     {
-      "id": "bali",
-      "name": "Bali",
-      "state_or_region": "Bali",
-      "country": "Indonesia",
-      "description": "Island of temples, rice terraces, beaches, yoga studios and surf. Varied from lively Seminyak to quiet Ubud and the Nusa islands.",
-      "interests": ["beaches", "wellness", "culture", "nature", "relaxation", "adventure"],
-      "travel_styles": ["couple", "friends", "solo", "luxury", "family"],
-      "ideal_duration_days": [5, 9],
-      "budget_tier": "COMFORTABLE",
-      "best_seasons": ["summer", "spring"],
-      "activities": ["Ubud rice terraces", "temple visits", "surfing lessons", "Nusa Penida day trip", "spa and yoga", "sunrise volcano trek"],
-      "energy_level": "medium",
-      "crowd_level": "high",
-      "accessibility_notes": "Traffic is heavy and pavements are limited; many sights have steps and uneven paths.",
-      "visa_and_prep_notes": "International trip: passport validity and visa or visa-on-arrival rules depend on nationality and change; verify with official sources and apply early. Travel insurance strongly recommended. The wet season brings daily rain."
-    },
-    {
-      "id": "bangkok",
-      "name": "Bangkok",
-      "state_or_region": "Bangkok",
-      "country": "Thailand",
-      "description": "Large, energetic capital known for street food, temples, markets and nightlife; a common hub for onward beach trips.",
-      "interests": ["food", "culture", "shopping", "nightlife", "heritage"],
-      "travel_styles": ["friends", "couple", "solo", "backpacker", "family"],
-      "ideal_duration_days": [3, 5],
+      "id": "jaipur",
+      "name": "Jaipur",
+      "country": "India",
+      "description": "The Pink City: forts, palaces, bazaars and craft traditions, easy to pair with Udaipur or Jodhpur. Dense sightseeing in a compact city.",
+      "interests": [
+        "heritage",
+        "culture",
+        "shopping",
+        "food",
+        "photography"
+      ],
+      "travel_styles": [
+        "couple",
+        "family",
+        "friends",
+        "solo",
+        "luxury"
+      ],
+      "ideal_duration_days": [
+        2,
+        4
+      ],
       "budget_tier": "RECOMMENDED",
-      "best_seasons": ["winter"],
-      "activities": ["Grand Palace and Wat Pho", "street-food crawl", "floating and weekend markets", "river boat rides", "rooftop bars", "day trip to Ayutthaya"],
+      "best_seasons": [
+        "winter",
+        "autumn"
+      ],
+      "activities": [
+        "Amber Fort",
+        "City Palace",
+        "Hawa Mahal",
+        "bazaar shopping",
+        "block-printing workshop",
+        "Rajasthani thali"
+      ],
+      "energy_level": "medium",
+      "crowd_level": "high",
+      "accessibility_notes": "Forts involve steep ramps and many steps; plan for limited mobility with a vehicle that reaches upper gates.",
+      "visa_and_prep_notes": "Domestic trip. Summer is very hot; book popular palace and fort entries in advance in winter.",
+      "state": "Rajasthan",
+      "nearest_hub": "Jaipur International Airport (JAI); Jaipur Junction railway station",
+      "latitude": 26.915,
+      "longitude": 75.82,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/East_facade_Hawa_Mahal_Jaipur_from_ground_level_(July_2022)_-_img_01.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "id": "udaipur",
+      "name": "Udaipur",
+      "country": "India",
+      "description": "Lake city with palaces, boat rides, rooftop dining and a more relaxed, romantic mood than other Rajasthan cities.",
+      "interests": [
+        "heritage",
+        "relaxation",
+        "culture",
+        "photography",
+        "food"
+      ],
+      "travel_styles": [
+        "couple",
+        "luxury",
+        "family",
+        "friends"
+      ],
+      "ideal_duration_days": [
+        2,
+        4
+      ],
+      "budget_tier": "COMFORTABLE",
+      "best_seasons": [
+        "winter",
+        "autumn"
+      ],
+      "activities": [
+        "City Palace",
+        "Lake Pichola boat ride",
+        "lakeside rooftop dinners",
+        "Saheliyon ki Bari",
+        "craft shopping",
+        "Kumbhalgarh day trip"
+      ],
+      "energy_level": "low",
+      "crowd_level": "medium",
+      "accessibility_notes": "Palace complexes include stairs and cobbles; boat boarding needs steady footing.",
+      "visa_and_prep_notes": "Domestic trip. Wedding and festival seasons push up prices; reserve lakeside stays early.",
+      "state": "Rajasthan",
+      "nearest_hub": "Maharana Pratap Airport (Dabok); Udaipur City railway station",
+      "latitude": 24.58,
+      "longitude": 73.68,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Evening_view,_City_Palace,_Udaipur.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "id": "leh_ladakh",
+      "name": "Leh-Ladakh",
+      "country": "India",
+      "description": "High-altitude desert with monasteries, mountain passes, blue lakes and dramatic landscapes. Rewarding but physically demanding and weather dependent.",
+      "interests": [
+        "adventure",
+        "nature",
+        "spiritual",
+        "photography",
+        "culture"
+      ],
+      "travel_styles": [
+        "friends",
+        "couple",
+        "solo",
+        "backpacker"
+      ],
+      "ideal_duration_days": [
+        6,
+        10
+      ],
+      "budget_tier": "COMFORTABLE",
+      "best_seasons": [
+        "summer"
+      ],
+      "activities": [
+        "Leh monasteries",
+        "Pangong Lake",
+        "Nubra Valley",
+        "Khardung La drive",
+        "stargazing",
+        "river rafting on the Zanskar"
+      ],
       "energy_level": "high",
+      "crowd_level": "medium",
+      "accessibility_notes": "High altitude: acclimatise for at least two days; not suitable for people with certain heart, lung or pregnancy conditions without medical advice. Long drives on rough roads.",
+      "visa_and_prep_notes": "Domestic trip: carry photo ID. Protected-area / inner-line style permits apply to some areas (for example Nubra and Pangong) and the rules differ for Indian citizens and foreign nationals; check the official Ladakh administration portal before travel. Passes close in winter; book flights and vehicles early for the short summer season. Acclimatise for 2 days on arrival and carry altitude-sickness advice from a doctor.",
+      "state": "Ladakh",
+      "nearest_hub": "Kushok Bakula Rimpochee Airport (Leh); road access via Manali or Srinagar in summer",
+      "latitude": 34.15287,
+      "longitude": 77.57726,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Leh_City_seen_from_Shanti_Stupa.JPG?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "id": "hampi",
+      "name": "Hampi",
+      "country": "India",
+      "description": "Boulder-strewn landscape with the ruins of the Vijayanagara empire: temples, bazaars and royal enclosures, plus bouldering and sunsets over the Tungabhadra.",
+      "interests": [
+        "heritage",
+        "culture",
+        "adventure",
+        "photography",
+        "backpacker"
+      ],
+      "travel_styles": [
+        "backpacker",
+        "solo",
+        "friends",
+        "couple"
+      ],
+      "ideal_duration_days": [
+        2,
+        3
+      ],
+      "budget_tier": "MINIMUM",
+      "best_seasons": [
+        "winter",
+        "autumn"
+      ],
+      "activities": [
+        "Virupaksha temple",
+        "Vittala temple stone chariot",
+        "sunrise at Matanga Hill",
+        "coracle ride",
+        "bouldering",
+        "cycling among ruins"
+      ],
+      "energy_level": "medium",
+      "crowd_level": "low",
+      "accessibility_notes": "Large open sites with uneven ground and little shade; hill viewpoints involve climbs.",
+      "visa_and_prep_notes": "Domestic trip. Summer heat is severe; carry water and sun protection. Hospet is the nearest rail head.",
+      "state": "Karnataka",
+      "nearest_hub": "Hosapete (Vijayanagara) railway station about 13 km",
+      "latitude": 15.33444,
+      "longitude": 76.46222,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Wide_angle_of_Galigopuram_of_Virupaksha_Temple,_Hampi_(04)_(cropped).jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "id": "varanasi",
+      "name": "Varanasi",
+      "country": "India",
+      "description": "One of the oldest living cities: riverfront ghats, evening rituals, temples and narrow lanes. Intense, culturally rich and deeply spiritual.",
+      "interests": [
+        "spiritual",
+        "culture",
+        "heritage",
+        "photography",
+        "food"
+      ],
+      "travel_styles": [
+        "solo",
+        "couple",
+        "family",
+        "backpacker"
+      ],
+      "ideal_duration_days": [
+        2,
+        4
+      ],
+      "budget_tier": "MINIMUM",
+      "best_seasons": [
+        "winter",
+        "autumn"
+      ],
+      "activities": [
+        "sunrise boat ride",
+        "Ganga aarti at Dashashwamedh Ghat",
+        "old city lane walk",
+        "Sarnath",
+        "street food trail",
+        "silk weaving visit"
+      ],
+      "energy_level": "medium",
       "crowd_level": "high",
-      "accessibility_notes": "Hot and humid; mass transit is helpful but older areas have uneven pavements and steps.",
-      "visa_and_prep_notes": "International trip: entry and visa rules depend on nationality and change often; verify with official sources and carry passport validity as required. Dress codes apply at temples."
+      "accessibility_notes": "Ghats have many steps and crowded narrow lanes, which is difficult for limited mobility.",
+      "visa_and_prep_notes": "Domestic trip. Expect crowds during festivals; river levels in monsoon can flood the ghats. Use registered guides and boats.",
+      "state": "Uttar Pradesh",
+      "nearest_hub": "Lal Bahadur Shastri Airport; Varanasi Junction railway station",
+      "latitude": 25.31889,
+      "longitude": 83.01278,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dashashwamedh_Ghat_Varanasi.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
     },
     {
-      "id": "singapore",
-      "name": "Singapore",
-      "state_or_region": "Singapore",
-      "country": "Singapore",
-      "description": "Clean, safe, highly organised city-state with gardens, food courts, museums and family attractions; very easy to navigate.",
-      "interests": ["food", "shopping", "culture", "nature", "nightlife"],
-      "travel_styles": ["family", "couple", "friends", "luxury", "solo"],
-      "ideal_duration_days": [3, 5],
-      "budget_tier": "COMFORTABLE",
-      "best_seasons": ["spring", "summer"],
-      "activities": ["Gardens by the Bay", "hawker centre food tour", "Sentosa", "Marina Bay skyline", "zoo and night safari", "Little India and Chinatown"],
-      "energy_level": "medium",
-      "crowd_level": "medium",
-      "accessibility_notes": "Among the most accessible destinations: step-free transit and wide pavements in most areas.",
-      "visa_and_prep_notes": "International trip: visa and arrival-card requirements depend on nationality; verify with official sources. Costs are high compared with neighbouring countries, so budget buffers matter."
+      "id": "goa",
+      "name": "Goa",
+      "country": "India",
+      "description": "Coastal state with lively north-coast beaches, quieter southern beaches, Portuguese-era churches and old quarters, seafood and a relaxed pace. Suits both party-minded and rest-minded travellers depending on which coast is chosen.",
+      "interests": [
+        "beaches",
+        "food",
+        "nightlife",
+        "relaxation",
+        "heritage"
+      ],
+      "travel_styles": [
+        "couple",
+        "friends",
+        "family",
+        "solo"
+      ],
+      "ideal_duration_days": [
+        3,
+        6
+      ],
+      "budget_tier": "RECOMMENDED",
+      "best_seasons": [
+        "winter"
+      ],
+      "activities": [
+        "beach days",
+        "water sports",
+        "old Goa church and heritage walk",
+        "seafood and cafe trail",
+        "sunset at a fort",
+        "spice plantation visit"
+      ],
+      "energy_level": "low",
+      "crowd_level": "high",
+      "accessibility_notes": "Well connected by air and rail. Beach shacks and uneven sand are hard for wheelchairs; many resorts are step-free.",
+      "visa_and_prep_notes": "Domestic trip for Indian residents: carry photo ID. Peak season (December-January) needs early bookings. Monsoon brings rough seas and many beach shacks close.",
+      "state": "Goa",
+      "nearest_hub": "Dabolim (GOI) and Manohar International (GOX) airports; Madgaon railway station",
+      "latitude": 15.5,
+      "longitude": 73.83,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/BeachFun.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
     },
     {
-      "id": "dubai",
-      "name": "Dubai",
-      "state_or_region": "Dubai",
-      "country": "United Arab Emirates",
-      "description": "Modern city of skyscrapers, malls, desert safaris, beaches and luxury hotels; good for shopping, family holidays and short breaks.",
-      "interests": ["shopping", "adventure", "food", "relaxation", "nightlife"],
-      "travel_styles": ["family", "couple", "luxury", "friends"],
-      "ideal_duration_days": [3, 5],
-      "budget_tier": "COMFORTABLE",
-      "best_seasons": ["winter"],
-      "activities": ["Burj Khalifa", "desert safari", "Dubai Mall and Mall of the Emirates", "beach clubs", "old Dubai souks and creek", "theme parks"],
-      "energy_level": "medium",
-      "crowd_level": "medium",
-      "accessibility_notes": "Highly accessible malls and metro; outdoor activity is difficult in summer heat.",
-      "visa_and_prep_notes": "International trip: visa rules depend on nationality; many travellers need a visa arranged before departure, so start early. Follow local dress and conduct laws. Summer is extremely hot."
-    },
-    {
-      "id": "kyoto",
-      "name": "Kyoto",
-      "state_or_region": "Kansai",
-      "country": "Japan",
-      "description": "Former imperial capital with temples, gardens, tea houses, geisha districts and seasonal beauty in cherry-blossom and autumn-leaf periods.",
-      "interests": ["heritage", "culture", "food", "photography", "spiritual"],
-      "travel_styles": ["couple", "solo", "family", "luxury"],
-      "ideal_duration_days": [4, 7],
-      "budget_tier": "PREMIUM",
-      "best_seasons": ["spring", "autumn"],
-      "activities": ["Fushimi Inari", "Kinkaku-ji and Arashiyama", "tea ceremony", "Gion walk", "kaiseki dining", "Nara day trip"],
+      "id": "manali",
+      "name": "Manali",
+      "country": "India",
+      "description": "Himalayan valley town with pine forests, river walks, snow in winter and a base for adventure sports and high mountain passes in summer.",
+      "interests": [
+        "adventure",
+        "nature",
+        "hill-station",
+        "photography",
+        "relaxation"
+      ],
+      "travel_styles": [
+        "couple",
+        "friends",
+        "family",
+        "backpacker"
+      ],
+      "ideal_duration_days": [
+        4,
+        7
+      ],
+      "budget_tier": "RECOMMENDED",
+      "best_seasons": [
+        "summer",
+        "winter"
+      ],
+      "activities": [
+        "Solang Valley",
+        "river rafting",
+        "paragliding",
+        "old Manali cafes",
+        "Hadimba temple",
+        "snow activities in winter"
+      ],
       "energy_level": "medium",
       "crowd_level": "high",
-      "accessibility_notes": "Efficient transit; temple grounds include gravel, steps and slopes.",
-      "visa_and_prep_notes": "International trip: a visa is required for many nationalities and processing takes time; apply well ahead with supporting documents. Cherry-blossom and autumn-leaf weeks sell out early."
+      "accessibility_notes": "Long mountain road journeys; motion sickness is common. Some attractions need steep walks.",
+      "visa_and_prep_notes": "Domestic trip. Road access to high passes depends on weather and season; check closures. Monsoon landslides can disrupt roads.",
+      "state": "Himachal Pradesh",
+      "nearest_hub": "Bhuntar (Kullu-Manali) airport about 50 km; Chandigarh by road",
+      "latitude": 32.243177,
+      "longitude": 77.189246,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Manali_City.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
     },
     {
-      "id": "lisbon",
-      "name": "Lisbon",
-      "state_or_region": "Lisbon District",
-      "country": "Portugal",
-      "description": "Hilly coastal capital with tiled streets, trams, viewpoints, seafood and easy day trips to Sintra and the coast.",
-      "interests": ["heritage", "food", "culture", "photography", "nightlife", "beaches"],
-      "travel_styles": ["couple", "friends", "solo", "family"],
-      "ideal_duration_days": [4, 7],
+      "id": "andaman",
+      "name": "Andaman Islands (Havelock)",
+      "country": "India",
+      "description": "Island group with clear water, coral reefs, snorkelling and diving, and white-sand beaches. Remote, scenic and best for a slow, water-focused holiday.",
+      "interests": [
+        "beaches",
+        "adventure",
+        "nature",
+        "relaxation",
+        "wildlife"
+      ],
+      "travel_styles": [
+        "couple",
+        "family",
+        "friends",
+        "luxury"
+      ],
+      "ideal_duration_days": [
+        5,
+        8
+      ],
       "budget_tier": "COMFORTABLE",
-      "best_seasons": ["spring", "autumn", "summer"],
-      "activities": ["Alfama walk", "tram 28", "Belem monuments", "Sintra day trip", "fado evening", "pastel de nata tasting"],
+      "best_seasons": [
+        "winter",
+        "spring"
+      ],
+      "activities": [
+        "snorkelling",
+        "scuba diving",
+        "Radhanagar Beach",
+        "island ferry hopping",
+        "Cellular Jail visit",
+        "mangrove kayaking"
+      ],
       "energy_level": "medium",
       "crowd_level": "medium",
-      "accessibility_notes": "Steep hills and cobbled pavements are hard for limited mobility; taxis and some lifts help.",
-      "visa_and_prep_notes": "International trip: a Schengen visa is needed for many nationalities, with appointment waits that can be long; apply early and arrange insurance that meets the visa requirements."
+      "accessibility_notes": "Ferry transfers and jetties involve steps; weather can cancel sailings. Limited medical facilities on smaller islands.",
+      "visa_and_prep_notes": "Domestic trip: carry photo ID. Some tribal-reserve and restricted areas are off limits and permit rules differ for Indian citizens and foreign nationals; check the official Andaman administration portal. Flights and inter-island ferries must be booked early in peak months; monsoon brings rough seas and cancellations.",
+      "state": "Andaman and Nicobar Islands",
+      "nearest_hub": "Veer Savarkar International Airport (Port Blair), then ferry to Havelock (Swaraj Dweep)",
+      "latitude": 11.96,
+      "longitude": 93.0,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Havelock_Island,_Radhanagar_Beach,_Andaman_Islands.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "name": "Alleppey (Alappuzha) Backwaters",
+      "description": "Palm-fringed backwater canals, village life seen from a slow houseboat or canoe, Kerala meals and a calm beach. A relaxing, low-effort trip that suits couples and families.",
+      "interests": [
+        "relaxation",
+        "nature",
+        "food",
+        "photography",
+        "wellness"
+      ],
+      "travel_styles": [
+        "couple",
+        "family",
+        "friends"
+      ],
+      "ideal_duration_days": [
+        2,
+        4
+      ],
+      "budget_tier": "RECOMMENDED",
+      "best_seasons": [
+        "winter",
+        "autumn"
+      ],
+      "activities": [
+        "houseboat cruise on the backwaters",
+        "village canoe ride",
+        "Kerala meals trail",
+        "Alleppey beach sunset",
+        "Ayurvedic massage"
+      ],
+      "energy_level": "low",
+      "crowd_level": "medium",
+      "accessibility_notes": "Houseboats have narrow gangways and steps; ask operators about boarding help.",
+      "visa_and_prep_notes": "Domestic trip: carry photo ID. Pre-book houseboats in December-January; compare cruise length, meals and cancellation terms. Boat-race weekends in August fill bookings; check dates.",
+      "id": "alleppey",
+      "state": "Kerala",
+      "country": "India",
+      "nearest_hub": "Alappuzha railway station; Cochin International Airport about 85 km",
+      "latitude": 9.49,
+      "longitude": 76.33,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Alappuzha_Boat_Beauty_W.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "id": "darjeeling",
+      "name": "Darjeeling",
+      "country": "India",
+      "description": "Hill town with tea gardens, toy-train heritage and views of Kanchenjunga on clear days. Cool, quiet and scenic.",
+      "interests": [
+        "hill-station",
+        "nature",
+        "relaxation",
+        "photography",
+        "culture"
+      ],
+      "travel_styles": [
+        "couple",
+        "family",
+        "solo",
+        "friends"
+      ],
+      "ideal_duration_days": [
+        3,
+        5
+      ],
+      "budget_tier": "RECOMMENDED",
+      "best_seasons": [
+        "spring",
+        "autumn"
+      ],
+      "activities": [
+        "Tiger Hill sunrise",
+        "Darjeeling Himalayan Railway ride",
+        "tea estate visit",
+        "Himalayan zoo and mountaineering institute",
+        "monastery visits"
+      ],
+      "energy_level": "low",
+      "crowd_level": "medium",
+      "accessibility_notes": "Steep streets; mist can hide the mountain views, so keep the itinerary flexible.",
+      "visa_and_prep_notes": "Domestic trip. Monsoon brings heavy rain and landslides; local strikes occasionally disrupt travel, so allow buffer days.",
+      "state": "West Bengal",
+      "nearest_hub": "Bagdogra airport about 65 km; New Jalpaiguri railway station",
+      "latitude": 27.0375,
+      "longitude": 88.26306,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/DarjeelingTrainFruitshop_(2).jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "name": "Gokarna",
+      "description": "A temple town with a string of quieter beaches reached by road or a coastal trek, backpacker cafes and a slower pace than Goa. Good for sea, sunsets and simple stays.",
+      "interests": [
+        "beaches",
+        "spiritual",
+        "relaxation",
+        "backpacker",
+        "nature"
+      ],
+      "travel_styles": [
+        "solo",
+        "friends",
+        "couple"
+      ],
+      "ideal_duration_days": [
+        2,
+        4
+      ],
+      "budget_tier": "MINIMUM",
+      "best_seasons": [
+        "winter"
+      ],
+      "activities": [
+        "beach hopping (Om, Kudle, Half Moon)",
+        "coastal trek between bays",
+        "Mahabaleshwar temple visit",
+        "sunset at Kudle beach",
+        "simple seafood meals"
+      ],
+      "energy_level": "medium",
+      "crowd_level": "medium",
+      "accessibility_notes": "Beach access involves steps and uneven paths; the coastal trek is not wheelchair friendly.",
+      "visa_and_prep_notes": "Domestic trip: carry photo ID. Many beach stays and shacks close or thin out in the monsoon (June-September) when seas are rough; book ahead in December-January. Wear sturdy footwear for the beach trek.",
+      "id": "gokarna",
+      "state": "Karnataka",
+      "country": "India",
+      "nearest_hub": "Gokarna Road railway station about 10 km; Goa airports about 140 km",
+      "latitude": 14.55,
+      "longitude": 74.31667,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Delight_india.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "name": "Spiti Valley",
+      "description": "A high-altitude cold desert of monasteries, stark valleys and tiny villages, reached by long mountain roads. A rugged trip for travellers who value remoteness over comfort.",
+      "interests": [
+        "adventure",
+        "nature",
+        "photography",
+        "spiritual",
+        "backpacker"
+      ],
+      "travel_styles": [
+        "friends",
+        "solo",
+        "couple"
+      ],
+      "ideal_duration_days": [
+        6,
+        10
+      ],
+      "budget_tier": "RECOMMENDED",
+      "best_seasons": [
+        "summer",
+        "autumn"
+      ],
+      "activities": [
+        "Key and Tabo monastery visits",
+        "Chandratal and high-pass drives",
+        "Kibber and Komic village stay",
+        "stargazing",
+        "homestay meals"
+      ],
+      "energy_level": "high",
+      "crowd_level": "low",
+      "accessibility_notes": "Remote, high altitude (3,500 m and above), long driving days and basic facilities; not suitable for people who cannot tolerate altitude.",
+      "visa_and_prep_notes": "Domestic trip: carry photo ID. Some stretches near border areas have permit rules that differ for Indian citizens and foreign nationals and change often; check the official Himachal Pradesh administration portal before travel. Acclimatise slowly and watch for altitude sickness; fuel and ATMs are scarce beyond Kaza; the Manali-Kaza road is usually open only for part of the summer, so confirm road status.",
+      "id": "spiti_valley",
+      "state": "Himachal Pradesh",
+      "country": "India",
+      "nearest_hub": "No airport or railway in the valley: by road from Shimla or Manali; nearest airport Bhuntar (Kullu)",
+      "latitude": 32.24694,
+      "longitude": 78.05222,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Spiti_River_Kaza_Himachal_Jun18_D72_7232.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "name": "Pondicherry (Puducherry)",
+      "description": "A coastal town with a French-era quarter, cafes, a seafront promenade and the nearby Auroville community. Walkable, relaxed and food-focused.",
+      "interests": [
+        "heritage",
+        "food",
+        "relaxation",
+        "culture",
+        "spiritual",
+        "wellness",
+        "photography"
+      ],
+      "travel_styles": [
+        "couple",
+        "friends",
+        "solo",
+        "family"
+      ],
+      "ideal_duration_days": [
+        2,
+        4
+      ],
+      "budget_tier": "RECOMMENDED",
+      "best_seasons": [
+        "winter"
+      ],
+      "activities": [
+        "French Quarter heritage walk",
+        "Promenade Beach sunrise",
+        "Auroville and Matrimandir visit (check visitor rules)",
+        "cafe and bakery trail",
+        "cycling around the old town"
+      ],
+      "energy_level": "low",
+      "crowd_level": "medium",
+      "accessibility_notes": "Mostly flat and walkable; some heritage buildings have steps.",
+      "visa_and_prep_notes": "Domestic trip: carry photo ID. Weekends and holidays are crowded; book stays early. Matrimandir viewing and Auroville visits follow their own booking rules; check them in advance. Cyclone-season rain is possible from October to December.",
+      "id": "pondicherry",
+      "state": "Puducherry",
+      "country": "India",
+      "nearest_hub": "Puducherry Airport (limited flights); Chennai about 150 km; Villupuram Junction",
+      "latitude": 11.93401,
+      "longitude": 79.82903,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pondicherry-Rock_beach_aerial_view.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "name": "Rann of Kutch",
+      "description": "A vast white salt desert that glows at sunset and under a full moon, with Kutch craft villages and a festival season of tent stays. A short, photogenic winter trip.",
+      "interests": [
+        "culture",
+        "photography",
+        "heritage",
+        "nature",
+        "shopping"
+      ],
+      "travel_styles": [
+        "couple",
+        "friends",
+        "family"
+      ],
+      "ideal_duration_days": [
+        2,
+        4
+      ],
+      "budget_tier": "RECOMMENDED",
+      "best_seasons": [
+        "winter"
+      ],
+      "activities": [
+        "White Rann at sunset",
+        "full-moon night visit",
+        "Kutch handicraft villages",
+        "Kala Dungar viewpoint",
+        "Bhuj old town"
+      ],
+      "energy_level": "medium",
+      "crowd_level": "high",
+      "accessibility_notes": "Little shade and long walks on salt flats; shuttles run during the festival season.",
+      "visa_and_prep_notes": "Domestic trip: carry photo ID. Access to the White Rann in the border region normally needs a locally issued permit; check the official festival or Kutch district process for current rules. Tent City stays fill early in the festival season (roughly winter). Expect big day-night temperature swings; carry sun and wind protection.",
+      "id": "rann_of_kutch",
+      "state": "Gujarat",
+      "country": "India",
+      "nearest_hub": "Bhuj airport and railway station, about 80 km from Dhordo",
+      "latitude": 23.83,
+      "longitude": 69.68,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/White_Rann_of_Kutch.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
+    },
+    {
+      "name": "Shillong & Cherrapunji",
+      "description": "Rolling hills, waterfalls, living root bridges and a cafe-and-music town in Meghalaya. Wet and green; best for nature lovers who enjoy short treks.",
+      "interests": [
+        "nature",
+        "hill-station",
+        "photography",
+        "adventure",
+        "food"
+      ],
+      "travel_styles": [
+        "friends",
+        "couple",
+        "family",
+        "solo"
+      ],
+      "ideal_duration_days": [
+        3,
+        5
+      ],
+      "budget_tier": "RECOMMENDED",
+      "best_seasons": [
+        "autumn",
+        "winter",
+        "spring"
+      ],
+      "activities": [
+        "Elephant Falls in Shillong",
+        "Nohkalikai Falls viewpoint",
+        "living root bridges trek at Nongriat",
+        "Mawlynnong village",
+        "clear-river boating at Dawki"
+      ],
+      "energy_level": "medium",
+      "crowd_level": "medium",
+      "accessibility_notes": "The root-bridge trek has thousands of steps and is strenuous; viewpoints are easier.",
+      "visa_and_prep_notes": "Domestic trip: carry photo ID. Heavy monsoon rain brings landslides and road closures; check conditions and rules for the areas you plan to visit on the official Meghalaya tourism portal. Carry rain gear all year.",
+      "id": "shillong_cherrapunji",
+      "state": "Meghalaya",
+      "country": "India",
+      "nearest_hub": "Guwahati airport and railway station about 100 km; Shillong Airport (limited flights)",
+      "latitude": 25.58222,
+      "longitude": 91.89444,
+      "image_url": "https://commons.wikimedia.org/wiki/Special:FilePath/Elephant_Falls_II,_Shillong.jpg?width=960",
+      "image_credit": "Wikimedia Commons (see the file page for author and licence)"
     }
   ]
 }

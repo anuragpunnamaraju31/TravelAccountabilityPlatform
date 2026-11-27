@@ -66,6 +66,10 @@ class AiEndpointsTest extends ApiTestBase {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.recommendations.length()").value(2))
 				.andExpect(jsonPath("$.recommendations[0].destinationId").value("rishikesh"))
+				.andExpect(jsonPath("$.recommendations[0].state").value("Uttarakhand"))
+				.andExpect(jsonPath("$.recommendations[0].latitude").value(30.10833))
+				.andExpect(jsonPath("$.recommendations[0].imageUrl").value("https://example.test/rishikesh.jpg"))
+				.andExpect(jsonPath("$.recommendations[0].idealDurationDays[1]").value(4))
 				.andExpect(jsonPath("$.recommendations[0].factors[0].contribution").value(40.0))
 				.andExpect(jsonPath("$.context.budgetTier").value("MINIMUM"))
 				.andExpect(jsonPath("$.unexpected_new_field").doesNotExist());
@@ -151,7 +155,7 @@ class AiEndpointsTest extends ApiTestBase {
 				.andExpect(jsonPath("$.nextSteps[0]").value("Expedite passport renewal"));
 
 		String sent = AI.received("/ai/explain-readiness").body();
-		assertThat(sent).contains("\"critical_tasks\"", "Renew passport", "\"currency_code\":\"USD\"",
+		assertThat(sent).contains("\"critical_tasks\"", "Renew passport", "\"currency_code\":\"INR\"",
 				"\"days_to_departure\":24");
 		assertThat(sent).doesNotContain("test-internal-token").doesNotContain("@example.test");
 	}

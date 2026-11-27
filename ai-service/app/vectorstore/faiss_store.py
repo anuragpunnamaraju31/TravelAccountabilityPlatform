@@ -72,7 +72,7 @@ def load_destinations(data_dir: Path) -> list[Destination]:
 
 def destination_text(d: Destination) -> str:
     return (
-        f"{d.name} ({d.state_or_region}, {d.country}). {d.description} "
+        f"{d.name} ({d.state}, {d.country}; nearest hub: {d.nearest_hub}). {d.description} "
         f"Interests: {', '.join(d.interests)}. Travel styles: {', '.join(d.travel_styles)}. "
         f"Activities: {', '.join(d.activities)}. Best seasons: {', '.join(d.best_seasons)}. "
         f"Typical budget level: {d.budget_tier}. Energy: {d.energy_level}. Crowds: {d.crowd_level}. "

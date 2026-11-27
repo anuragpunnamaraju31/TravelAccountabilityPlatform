@@ -13,6 +13,16 @@ public final class BudgetDtos {
 	private BudgetDtos() {
 	}
 
+	/** Pre-creation preview of the four-tier estimate (trip wizard). Nothing is stored. */
+	public record PreviewRequest(@NotNull java.time.LocalDate startDate, @NotNull java.time.LocalDate endDate,
+			@NotNull @jakarta.validation.constraints.Min(1) @Max(100) Integer travelerCount,
+			@NotNull com.travelaccountability.backend.trip.TravelMode travelMode,
+			@NotNull com.travelaccountability.backend.trip.AccommodationTier accommodationTier,
+			@jakarta.validation.constraints.Pattern(regexp = "^[A-Za-z]{3}$", message = "must be a 3-letter ISO currency code") String currencyCode,
+			@DecimalMin("0.00") @Digits(integer = 10, fraction = 2) BigDecimal totalBudgetCap,
+			@DecimalMin("0.00") @Max(1) BigDecimal reservePercent) {
+	}
+
 	/** All fields optional; the preview uses the trip's own parameters. */
 	public record EstimateRequest(@DecimalMin("0.00") @Max(1) BigDecimal reservePercent) {
 	}

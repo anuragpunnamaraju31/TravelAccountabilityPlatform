@@ -10,6 +10,7 @@ sum to 1, so the total (0-100) is exactly the sum of the reported contributions.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from app.config import Settings
@@ -30,6 +31,30 @@ BASE_WEIGHTS = {
 }
 _LEVELS = ("low", "medium", "high")
 _CROWD_SCORE = {"low": 1.0, "medium": 0.6, "high": 0.2}
+
+
+# Deterministic Indian macro-regions. A query that names one narrows the pool to these states
+# (only when at least three catalogue destinations match, so the Top-3 can always be filled).
+REGION_STATES: dict[str, frozenset[str]] = {
+    "south": frozenset({"Kerala", "Karnataka", "Tamil Nadu", "Puducherry", "Andhra Pradesh", "Telangana"}),
+    "north": frozenset({"Himachal Pradesh", "Uttarakhand", "Ladakh"}),
+    "west": frozenset({"Rajasthan", "Goa", "Gujarat"}),
+    "east_northeast": frozenset({"West Bengal", "Meghalaya", "Andaman and Nicobar Islands"}),
+}
+_REGION_PATTERNS: dict[str, tuple[str, ...]] = {
+    "south": (r"\bsouth(?:ern)?\s+india\b", r"\bsouth\s+indian\b"),
+    "north": (r"\bnorth(?:ern)?\s+india\b", r"\bnorth\s+indian\b", r"\bhimalaya[sn]?\b"),
+    "west": (r"\bwest(?:ern)?\s+india\b", r"\bwest\s+indian\b"),
+    "east_northeast": (r"\beast(?:ern)?\s+india\b", r"\bnorth[\s-]?east(?:ern)?\b", r"\beast\s*/\s*north[\s-]?east\b"),
+}
+
+
+def detect_regions(query: str | None) -> list[str]:
+    """Macro-regions named in the free text, in a fixed order. Pure keyword matching, no model involved."""
+    if not query:
+        return []
+    text = query.lower()
+    return [name for name, patterns in _REGION_PATTERNS.items() if any(re.search(p, text) for p in patterns)]
 
 
 @dataclass(frozen=True)
@@ -122,7 +147,8 @@ def _combine(raws: dict[str, _Raw]) -> list[FactorScore]:
 
 
 def _total(factors: list[FactorScore]) -> float:
-    return round(sum(f.contribution for f in factors), 2)
+    # Per-factor rounding can overshoot a perfect score by a cent; the scale is defined as 0-100.
+    return min(100.0, round(sum(f.contribution for f in factors), 2))
 
 
 class Recommender:
@@ -135,6 +161,11 @@ class Recommender:
                   preferences: dict | None) -> RecommendResponse:
         ctx = self._resolve_context(query, context, preferences)
         candidates = self._candidates(ctx)
+        regions = detect_regions(query)
+        region_pool = [d for d in candidates if any(d.state in REGION_STATES[r] for r in regions)]
+        region_applied = len(region_pool) >= 3
+        if region_applied:
+            candidates = region_pool
 
         # Stage 1: attribute scores for every candidate -> shortlist.
         stage1 = []
@@ -163,6 +194,13 @@ class Recommender:
 
         recs = [self._build(rank, d, factors, total, cos)
                 for rank, (d, factors, total, cos) in enumerate(scored[:3], start=1)]
+        if region_applied:
+            label = " + ".join(r.replace("_", "/") for r in regions)
+            for r in recs:
+                r.explanation += f" Results were limited to the {label} region you asked for."
+        if ctx.scope == "international" and all(r.country == "India" for r in recs):
+            for r in recs:  # be explicit instead of silently ignoring the request
+                r.explanation += " Note: this catalogue currently covers Indian destinations only."
         return RecommendResponse(
             context=ctx, shortlist_size=len(shortlist), recommendations=recs,
             generated_by=f"weighted-scoring+{self._index.embedder_name}+{self._index.backend}")
@@ -202,9 +240,9 @@ class Recommender:
         top = sorted((f for f in factors if f.applied), key=lambda f: -f.contribution)[:2]
         reasons = "; ".join(f"{f.name.replace('_', ' ')}: {f.detail}" for f in top) or "no specific preferences were given"
         explanation = f"{d.name} ranks #{rank} with {total:.1f}/100. Strongest signals - {reasons}."
-        if d.country != "India":
-            explanation += " It is an international trip, so check passport and visa lead times early."
         return Recommendation(
-            rank=rank, destination_id=d.id, name=d.name, country=d.country, region=d.state_or_region,
+            rank=rank, destination_id=d.id, name=d.name, country=d.country, region=d.state, state=d.state, latitude=d.latitude,
+            longitude=d.longitude, image_url=d.image_url, nearest_hub=d.nearest_hub, budget_tier=d.budget_tier,
+            ideal_duration_days=d.ideal_duration_days,
             score=total, semantic_similarity=None if cos is None else round(cos, 4), factors=factors,
             explanation=explanation, highlights=d.activities[:3], visa_and_prep_notes=d.visa_and_prep_notes)

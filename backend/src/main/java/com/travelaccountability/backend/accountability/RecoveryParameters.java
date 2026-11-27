@@ -21,7 +21,16 @@ public record RecoveryParameters(int expediteLeadReductionPercent, int expediteC
 		}
 	}
 
+	/** Notional-currency defaults used by unit tests and the benchmark (their budgets are in notional units). */
 	public static RecoveryParameters defaults() {
 		return new RecoveryParameters(50, 50, new BigDecimal("50.00"));
+	}
+
+	/**
+	 * Production defaults for Indian rupees: a rush/Tatkal-style expedite costs at least INR 500 even when the
+	 * task has no recorded cost. Illustrative planning assumption, not a sourced fee (to be determined).
+	 */
+	public static RecoveryParameters inr() {
+		return new RecoveryParameters(50, 50, new BigDecimal("500.00"));
 	}
 }

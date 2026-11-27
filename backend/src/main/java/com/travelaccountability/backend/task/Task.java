@@ -65,6 +65,14 @@ public class Task {
 	@Column(name = "completed_at")
 	private Instant completedAt;
 
+	/** Proof of completion (PNR, booking id, policy number, confirmation note). Required for HIGH/CRITICAL mandatory tasks. */
+	@Column(name = "verification_reference", length = 255)
+	private String verificationReference;
+
+	@JdbcTypeCode(SqlTypes.TIMESTAMP)
+	@Column(name = "verified_at")
+	private Instant verifiedAt;
+
 	protected Task() {
 	}
 
@@ -98,6 +106,10 @@ public class Task {
 	public void setMandatory(boolean mandatory) { this.mandatory = mandatory; }
 	public Instant getCompletedAt() { return completedAt; }
 	public void setCompletedAt(Instant completedAt) { this.completedAt = completedAt; }
+
+	public String getVerificationReference() { return verificationReference; }
+	public Instant getVerifiedAt() { return verifiedAt; }
+	public void setVerification(String reference, Instant verifiedAt) { this.verificationReference = reference; this.verifiedAt = verifiedAt; }
 
 	/** Immutable snapshot used by the deterministic engines, which never touch JPA entities. */
 	public TaskNode toNode() {

@@ -45,6 +45,21 @@ public class BudgetService {
 		return new EstimateResponse(estimate, trip.getBudgetTier(), affordable);
 	}
 
+	/** Same engine as {@link #estimate}, for a trip that does not exist yet. Persists nothing. */
+	public EstimateResponse preview(BudgetDtos.PreviewRequest r) {
+		if (r.endDate().isBefore(r.startDate())) {
+			throw ApiException.badRequest("INVALID_DATES", "endDate must not be before startDate.");
+		}
+		String currency = r.currencyCode() == null ? "INR" : r.currencyCode().toUpperCase(java.util.Locale.ROOT);
+		BigDecimal reserve = r.reservePercent() == null ? new BigDecimal("0.10") : r.reservePercent();
+		int days = (int) java.time.temporal.ChronoUnit.DAYS.between(r.startDate(), r.endDate()) + 1;
+		BudgetEstimate estimate = calculator.calculate(new BudgetRequest(currency, days, r.travelerCount(),
+				r.travelMode(), r.accommodationTier(), reserve));
+		BudgetTier affordable = r.totalBudgetCap() == null ? null
+				: estimate.highestAffordableTier(r.totalBudgetCap(), currency).orElse(null);
+		return new EstimateResponse(estimate, null, affordable);
+	}
+
 	@Transactional(readOnly = true)
 	public BudgetSummaryResponse summary(long tripId) {
 		Trip trip = access.requireOwned(tripId);

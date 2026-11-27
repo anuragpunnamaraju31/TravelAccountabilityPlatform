@@ -39,9 +39,15 @@ public final class AiDtos {
 			String detail) {
 	}
 
+	/**
+	 * Destination card. {@code state}, coordinates, {@code imageUrl}, {@code nearestHub}, {@code budgetTier} and
+	 * {@code idealDurationDays} are passed through unchanged from the AI service for the map and photo UI; they are
+	 * display data only and never feed a calculation.
+	 */
 	public record Recommendation(int rank, String destinationId, String name, String country, String region,
-			double score, Double semanticSimilarity, List<FactorScore> factors, String explanation,
-			List<String> highlights, String visaAndPrepNotes) {
+			String state, Double latitude, Double longitude, String imageUrl, String nearestHub, String budgetTier,
+			List<Integer> idealDurationDays, double score, Double semanticSimilarity, List<FactorScore> factors,
+			String explanation, List<String> highlights, String visaAndPrepNotes) {
 	}
 
 	public record RecommendationResult(TravelContext context, int shortlistSize,

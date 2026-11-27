@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class DeterministicRecoveryPlannerTest {
 
 	private final DeterministicRecoveryPlanner planner = new DeterministicRecoveryPlanner(
-			new TaskDependencyGraphService(), new TaskScheduleAnalyzer());
+			new TaskDependencyGraphService(), new TaskScheduleAnalyzer(), RecoveryParameters.defaults());
 
 	private static List<RecoveryAction> ofType(RecoveryPlan plan, RecoveryActionType type) {
 		return plan.feasible().stream().filter(a -> a.type() == type).toList();

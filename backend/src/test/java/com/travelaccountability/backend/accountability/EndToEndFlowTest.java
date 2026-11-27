@@ -23,7 +23,7 @@ class EndToEndFlowTest extends ApiTestBase {
 
 		// 1. trip with generated budget (currency normalised to upper case)
 		MvcResult created = mvc.perform(jsonPost(token, "/api/v1/trips",
-				tripJson("\"totalBudgetCap\":4000,\"currencyCode\":\"eur\",\"generateBudget\":true")))
+				tripJson("\"totalBudgetCap\":100000,\"currencyCode\":\"eur\",\"generateBudget\":true")))
 				.andExpect(status().isCreated()).andExpect(jsonPath("$.currencyCode").value("EUR"))
 				.andExpect(jsonPath("$.status").value("PLANNING")).andReturn();
 		long trip = ((Number) read(created, "$.id")).longValue();
@@ -117,7 +117,7 @@ class EndToEndFlowTest extends ApiTestBase {
 				.andExpect(jsonPath("$.tasks[0].estimatedLeadDays").value(11)).andReturn();
 		BigDecimal newCost = new BigDecimal(read(passportTask, "$.tasks[0].estimatedCost").toString());
 		BigDecimal surcharge = newCost.subtract(new BigDecimal("120"));
-		assertThat(surcharge).isEqualByComparingTo("60.00");
+		assertThat(surcharge).isEqualByComparingTo("500.00"); // 50% of 120 is below the INR minimum expedite fee of 500
 
 		MvcResult budgetAfter = mvc.perform(jsonGet(token, base + "/budget")).andExpect(status().isOk()).andReturn();
 		BigDecimal reserveAfter = new BigDecimal(read(budgetAfter, "$.reserveRemaining").toString());

@@ -82,8 +82,15 @@ public abstract class ApiTestBase {
 		return ((Number) read(r, "$.id")).longValue();
 	}
 
-	/** A trip departing 2026-03-25 (the fixed clock says today is 2026-03-01). */
+	/**
+	 * A trip departing 2026-03-25 (the fixed clock says today is 2026-03-01). Starter tasks are OFF so tests that
+	 * build their own task graphs stay deterministic; use {@link #tripJsonWithStarterTasks} for the generated timeline.
+	 */
 	protected static String tripJson(String extra) {
+		return tripJsonWithStarterTasks("\"autoGenerateTasks\":false" + (extra.isEmpty() ? "" : "," + extra));
+	}
+
+	protected static String tripJsonWithStarterTasks(String extra) {
 		return "{\"title\":\"Lisbon\",\"destinationName\":\"Lisbon\",\"destinationCountry\":\"Portugal\","
 				+ "\"startDate\":\"2026-03-25\",\"endDate\":\"2026-03-30\",\"travelerCount\":2,"
 				+ "\"travelMode\":\"FLIGHT\",\"accommodationTier\":\"STANDARD\",\"budgetTier\":\"RECOMMENDED\""

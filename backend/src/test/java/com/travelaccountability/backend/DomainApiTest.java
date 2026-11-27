@@ -50,7 +50,7 @@ class DomainApiTest extends ApiTestBase {
 		// 6 days (03-25..03-30), 2 travellers, flight, standard, RECOMMENDED: same figures as the calculator test
 		MvcResult est = mvc.perform(jsonPost(t, "/api/v1/trips/" + trip + "/budget/estimate", "{\"reservePercent\":0.10}"))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.tripBudgetTier").value("RECOMMENDED"))
-				.andExpect(jsonPath("$.estimate.currencyCode").value("USD"))
+				.andExpect(jsonPath("$.estimate.currencyCode").value("INR"))
 				.andExpect(jsonPath("$.estimate.tiers.MINIMUM.total").exists())
 				.andExpect(jsonPath("$.estimate.tiers.PREMIUM.total").exists())
 				.andExpect(jsonPath("$.estimate.tiers.RECOMMENDED.byCategory.length()").value(7)).andReturn();
@@ -62,9 +62,30 @@ class DomainApiTest extends ApiTestBase {
 	}
 
 	@Test
+	void budgetPreviewWorksBeforeATripExistsAndMatchesTheTripEstimate() throws Exception {
+		String t = registerUser();
+		String preview = "{\"startDate\":\"2026-03-25\",\"endDate\":\"2026-03-30\",\"travelerCount\":2,"
+				+ "\"travelMode\":\"FLIGHT\",\"accommodationTier\":\"STANDARD\",\"currencyCode\":\"usd\"}";
+		MvcResult pre = mvc.perform(jsonPost(t, "/api/v1/budget/preview", preview)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.estimate.currencyCode").value("USD"))
+				.andExpect(jsonPath("$.estimate.tiers.MINIMUM.total").exists())
+				.andExpect(jsonPath("$.tripBudgetTier").doesNotExist()).andReturn();
+		long trip = createTrip(t, tripJson(""));
+		MvcResult real = mvc.perform(jsonPost(t, "/api/v1/trips/" + trip + "/budget/estimate", "")).andReturn();
+		assertThat(((Number) read(pre, "$.estimate.tiers.PREMIUM.total")).doubleValue())
+				.isEqualTo(((Number) read(real, "$.estimate.tiers.PREMIUM.total")).doubleValue());
+
+		mvc.perform(jsonPost(t, "/api/v1/budget/preview", preview.replace("2026-03-30", "2026-03-01")))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_DATES"));
+		mvc.perform(jsonPost(t, "/api/v1/budget/preview", "{}")).andExpect(status().isBadRequest());
+		mvc.perform(MockMvcRequestBuilders.post("/api/v1/budget/preview").contentType(MediaType.APPLICATION_JSON)
+				.content(preview)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void estimateReportsTheHighestAffordableTierForTheCap() throws Exception {
 		String t = registerUser();
-		long trip = createTrip(t, tripJson("\"totalBudgetCap\":100000"));
+		long trip = createTrip(t, tripJson("\"totalBudgetCap\":200000"));
 		mvc.perform(jsonPost(t, "/api/v1/trips/" + trip + "/budget/estimate", "")).andExpect(status().isOk())
 				.andExpect(jsonPath("$.highestAffordableTier").value("PREMIUM"));
 		long poor = createTrip(t, tripJson("\"totalBudgetCap\":10"));
@@ -129,10 +150,10 @@ class DomainApiTest extends ApiTestBase {
 				.andExpect(jsonPath("$.status").value("SKIPPED"));
 
 		// completing in order works and stamps completedAt
-		mvc.perform(jsonPatch(t, base + "/" + first, "{\"status\":\"COMPLETED\"}")).andExpect(status().isOk())
+		mvc.perform(jsonPatch(t, base + "/" + first, "{\"status\":\"COMPLETED\",\"verificationReference\":\"PNR-1\"}")).andExpect(status().isOk())
 				.andExpect(jsonPath("$.completedAt").isNotEmpty());
 		mvc.perform(jsonPatch(t, base + "/" + second,
-				"{\"status\":\"COMPLETED\",\"estimatedCost\":42.5,\"deadline\":\"2026-03-14\"}"))
+				"{\"status\":\"COMPLETED\",\"verificationReference\":\"PNR-2\",\"estimatedCost\":42.5,\"deadline\":\"2026-03-14\"}"))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.estimatedCost").value(42.5))
 				.andExpect(jsonPath("$.deadline").value("2026-03-14")).andExpect(jsonPath("$.effectiveStatus").value("COMPLETED"));
 

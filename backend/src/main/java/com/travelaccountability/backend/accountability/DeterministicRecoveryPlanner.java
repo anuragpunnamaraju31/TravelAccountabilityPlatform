@@ -44,7 +44,7 @@ public class DeterministicRecoveryPlanner implements RecoveryPlanner {
 
 	@Autowired
 	public DeterministicRecoveryPlanner(TaskDependencyGraphService graphService, TaskScheduleAnalyzer scheduleAnalyzer) {
-		this(graphService, scheduleAnalyzer, RecoveryParameters.defaults());
+		this(graphService, scheduleAnalyzer, RecoveryParameters.inr());
 	}
 
 	public DeterministicRecoveryPlanner(TaskDependencyGraphService graphService, TaskScheduleAnalyzer scheduleAnalyzer,

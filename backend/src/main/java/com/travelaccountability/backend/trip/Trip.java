@@ -70,7 +70,13 @@ public class Trip {
 	private BigDecimal totalBudgetCap;
 
 	@Column(name = "currency_code", nullable = false, length = 3)
-	private String currencyCode = "USD";
+	private String currencyCode = "INR";
+
+	@Column(name = "destination_lat")
+	private Double destinationLat;
+
+	@Column(name = "destination_lng")
+	private Double destinationLng;
 
 	@Enumerated(EnumType.STRING)
 	@JdbcTypeCode(SqlTypes.VARCHAR)
@@ -122,6 +128,9 @@ public class Trip {
 	public void setTotalBudgetCap(BigDecimal cap) { this.totalBudgetCap = cap; }
 	public String getCurrencyCode() { return currencyCode; }
 	public void setCurrencyCode(String currencyCode) { this.currencyCode = currencyCode; }
+	public Double getDestinationLat() { return destinationLat; }
+	public Double getDestinationLng() { return destinationLng; }
+	public void setDestinationCoordinates(Double lat, Double lng) { this.destinationLat = lat; this.destinationLng = lng; }
 	public TripStatus getStatus() { return status; }
 	public void setStatus(TripStatus status) { this.status = status; }
 	public Instant getCreatedAt() { return createdAt; }

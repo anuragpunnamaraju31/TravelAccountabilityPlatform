@@ -25,7 +25,8 @@ final class FakeAiServer implements AutoCloseable {
 			 "energy_level":"low","crowd_preference":"low","season":null,"scope":null,"extraction_method":"rules"},
 			 "shortlist_size":8,"generated_by":"weighted-scoring+local-tfidf+numpy","unexpected_new_field":true,
 			 "recommendations":[
-			  {"rank":1,"destination_id":"rishikesh","name":"Rishikesh","country":"India","region":"Uttarakhand","score":71.5,
+			  {"rank":1,"destination_id":"rishikesh","name":"Rishikesh","country":"India","region":"Uttarakhand","state":"Uttarakhand","latitude":30.10833,"longitude":78.29722,
+			   "image_url":"https://example.test/rishikesh.jpg","nearest_hub":"Jolly Grant airport","budget_tier":"MINIMUM","ideal_duration_days":[2,4],"score":71.5,
 			   "semantic_similarity":0.31,"explanation":"Ranks #1","highlights":["yoga"],"visa_and_prep_notes":"Domestic trip.",
 			   "factors":[{"name":"budget_compatibility","score":1.0,"weight":0.4,"contribution":40.0,"applied":true,"detail":"matches"}]},
 			  {"rank":2,"destination_id":"hampi","name":"Hampi","country":"India","region":"Karnataka","score":60.0,

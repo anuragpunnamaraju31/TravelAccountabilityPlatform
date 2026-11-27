@@ -65,8 +65,13 @@ class ExtractContextResponse(StrictModel):
 class Destination(StrictModel):
     id: str
     name: str
-    state_or_region: str
+    state: str
     country: str
+    nearest_hub: str
+    latitude: float = Field(ge=-90.0, le=90.0)
+    longitude: float = Field(ge=-180.0, le=180.0)
+    image_url: str
+    image_credit: str
     description: str
     interests: list[str]
     travel_styles: list[str]
@@ -112,6 +117,13 @@ class Recommendation(StrictModel):
     name: str
     country: str
     region: str
+    state: str
+    latitude: float = Field(ge=-90.0, le=90.0)
+    longitude: float = Field(ge=-180.0, le=180.0)
+    image_url: str
+    nearest_hub: str
+    budget_tier: BudgetTier
+    ideal_duration_days: tuple[int, int]
     score: float = Field(ge=0.0, le=100.0, description="sum of factor contributions")
     semantic_similarity: float | None
     factors: list[FactorScore]

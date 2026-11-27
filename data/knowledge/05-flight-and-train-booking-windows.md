@@ -4,7 +4,7 @@
 
 ## Trains in India
 
-- Reservations for long-distance trains open well in advance, commonly around two to four months before the journey depending on the operator rules. Popular routes and festival dates fill within hours of opening.
+- Reservations for long-distance trains open well in advance, currently about 60 days before the journey for IRCTC (earlier rules allowed up to 120 days, so verify the current window). Popular routes and festival dates fill within hours of opening.
 - If a seat is waitlisted, confirmation is not guaranteed; plan alternatives such as other trains, buses or flights and set a decision date.
 - Tatkal or last-minute quotas exist but are limited and priced differently, so do not rely on them for fixed-date trips.
 - Make sure the traveller's name and identification details match the identification carried.
