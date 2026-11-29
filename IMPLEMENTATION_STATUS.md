@@ -1,10 +1,12 @@
 # IMPLEMENTATION STATUS
 
-Last updated: 2026-11-27 (Phase 6 + live MySQL verification, regional recommender, paper draft)
+Last updated: 2026-11-29 (docs reconciled with HEAD `98d4a92`; tests re-run: 142 JUnit / 37 pytest / 45 Vitest)
 
 ## Current status
 
-**Phase 6 - Indian-standard defaults, starter timeline, verifiable completion, departure gate, landing page and maps: implemented in the working tree, awaiting user review (uncommitted, together with Phase 5).**
+Phases 1-6 are committed on `main` and pushed to `origin/main` (latest `98d4a92`). Counts below marked "at the time" are historical; current counts at HEAD: `./mvnw test` **142 tests, 0 failures, 1 skipped**; `pytest` **37 passed**; `vitest` **45 passed**. No Cloudflare Pages/Tunnel deployment has been executed, so there are no live URLs; Docker images and `docker-compose.yml` remain unbuilt.
+
+**Phase 6 - Indian-standard defaults, starter timeline, verifiable completion, departure gate, landing page and maps: implemented and committed (`c941e27`; hardening in `98d4a92`).**
 
 What changed:
 - `V4__task_verification_and_indian_defaults.sql` (V1-V3 untouched): `tasks.verification_reference`, `tasks.verified_at`, `trips.destination_lat`, `trips.destination_lng`; entities updated.
@@ -17,7 +19,7 @@ What changed:
 
 Regional recommender: queries naming South/North(Himalayas)/West/East-Northeast India restrict the pool to that macro-region's catalogue states (keyword matching; applies only when >=3 destinations match). `pytest` is now **37 passed**.
 
-Results: `./mvnw test` **135 tests, 0 failures, 1 skipped** (MySQL-only test); `pytest` in `ai-service/` **33 passed**; frontend `tsc`, `eslint`, `npm run build` clean and `vitest` **45 passed**. A live FastAPI smoke test (real HTTP on :8001) passed: health, `/ai/recommend` (coordinates, state, hub, budget tier and duration present for all three results; each returned image URL resolved to `image/jpeg`), and `/ai/rag/ask` (grounded IRCTC/Tatkal answer citing document 07, a permit question, and an out-of-domain refusal).
+Results (at the time of Phase 6; superseded by the HEAD counts above): `./mvnw test` 135 tests, 0 failures, 1 skipped (MySQL-only test); `pytest` in `ai-service/` 37 passed; frontend `tsc`, `eslint`, `npm run build` clean and `vitest` **45 passed**. A live FastAPI smoke test (real HTTP on :8001) passed: health, `/ai/recommend` (coordinates, state, hub, budget tier and duration present for all three results; each returned image URL resolved to `image/jpeg`), and `/ai/rag/ask` (grounded IRCTC/Tatkal answer citing document 07, a permit question, and an out-of-domain refusal).
 
 Phase 6 not verified / limits:
 - **Verified against live MySQL (2026-11-27):** the backend was started against a real MySQL with `spring.flyway.enabled=true` and `spring.jpa.hibernate.ddl-auto=validate` (Flyway V1-V4 applied, Hibernate `validate` passed on all entities, as reported by the maintainer who ran the stack). A scripted live run through the real stack (MySQL + Spring Boot :8080 + FastAPI :8001 + Vite :5173) passed **48/48 HTTP checks**: health, register/login/`users/me`, Top-3 recommendation, trip creation with 5 starter tasks and INR budget, `DEPENDENCY_CYCLE`, `DEPARTURE_GATE_BLOCKED`, `VERIFICATION_REFERENCE_REQUIRED`, completion with proof and `verifiedAt`, Start Trip, grounded and refused RAG, cross-user 404s, frontend reachability. Not covered: the `MySqlSchemaValidationTest` is still skipped in `./mvnw test` (the live run is the evidence, not an automated test), and the browser UI was not exercised (only HTTP reachability and jsdom tests).
@@ -27,20 +29,20 @@ Phase 6 not verified / limits:
 - Interactive behaviour (Leaflet click-to-pin, the real tile layer, responsive layout) has only been checked in jsdom, not in a browser.
 - Hardening (2026-11-27): `react-router-dom` upgraded 6.30 -> 7.18.7; `npm audit` reports 0 vulnerabilities and tsc, eslint, vitest (45) and build pass (not exercised in a browser). `/api/v1/auth/**` has an in-memory sliding-window rate limiter (20 requests/minute per client IP, 429 `RATE_LIMITED`, `Retry-After` header; `SlidingWindowRateLimiterTest`, `AuthRateLimitTest`). Limits: per-instance memory only, resets on restart, and the client IP is the socket address unless `RATE_LIMIT_CLIENT_IP_HEADER` is set (needed behind Cloudflare Tunnel). The backend suite is now 142 tests, 1 skipped.
 
-**Phase 5 - Frontend (React/TypeScript/Vite), 60-scenario DTRR benchmark, Docker/Cloudflare packaging: implemented, awaiting user review (uncommitted; Phase 6 builds on it).**
+**Phase 5 - Frontend (React/TypeScript/Vite), 60-scenario DTRR benchmark, Docker/Cloudflare packaging: implemented and committed (`c941e27`, together with Phase 6).**
 
-Phases 1-4 are committed and pushed to `origin/main` (latest: `fc96f94`, Phase 4). Phase 5 adds:
+Phase 5 adds:
 - `frontend/`: login/register (demo quick-fill only in dev or with `VITE_ENABLE_DEMO=true`), dashboard, trip wizard (Path A known destination / Path B natural-language recommendations with per-dimension score bars and a live four-tier budget preview), trip workspace with four tabs (Accountability & DTRR, Task Plan with cycle-path display, Budget, Knowledge/Alerts/Feedback), profile. The frontend calls only Spring Boot `/api/v1/**` through one Axios client with a JWT interceptor and computes no readiness, cycle or budget values.
 - Backend: stateless `POST /api/v1/budget/preview` (reuses `BudgetCalculator`) so the wizard can show tier estimates before a trip exists.
 - `EvaluationBenchmarkRunner` expanded to 60 synthetic scenarios (4 classes x 15) and B1/B2/DTRR comparison; writes `target/dtrr-benchmark-results.csv` and `target/dtrr-benchmark-summary.csv`.
 - `backend/Dockerfile`, `ai-service/Dockerfile`, `frontend/Dockerfile`, root `docker-compose.yml`, `.env.example`, `docs/DEPLOYMENT.md`.
 
-Results: `./mvnw test` in `backend/` **121 tests, 0 failures, 1 skipped** (`MySqlSchemaValidationTest`, needs MySQL). `frontend/`: `tsc --noEmit`, `eslint`, `npm run build` clean; `vitest` **23 passed** (API client interceptor, ProtectedRoute, wizard, task/cycle display, recovery confirm flow, RAG refusal, feedback gating). The Phase 4 `pytest` result (29 passed) is unchanged; the AI service was not modified.
+Results (at the time of Phase 5; historical): `./mvnw test` in `backend/` 121 tests, 0 failures, 1 skipped (`MySqlSchemaValidationTest`, needs MySQL). `frontend/`: `tsc --noEmit`, `eslint`, `npm run build` clean; `vitest` 23 passed (API client interceptor, ProtectedRoute, wizard, task/cycle display, recovery confirm flow, RAG refusal, feedback gating). The Phase 4 `pytest` result (29 passed) is unchanged; the AI service was not modified.
 
 **Phase 5 not verified / limits:**
 - **Docker images and `docker-compose.yml` have never been built or run** (no Docker on the development machine). The Cloudflare Pages and Tunnel steps in `docs/DEPLOYMENT.md` are unexecuted instructions.
-- The frontend has been tested only with mocked API modules; it has **not been run against a live backend or in a real browser**, and there are no end-to-end tests.
-- `npm audit` reports 2 moderate advisories in `react-router`/`react-router-dom` 6.x (open redirect via backslash in `<Link>`/`useNavigate`; SSR-hydration constructor injection). The only fix offered is a breaking upgrade to v7, which was not taken because the brief specified React Router v6. This SPA does not use SSR hydration; the redirect issue should be reviewed before public deployment. Decision for the user.
+- The frontend unit tests use mocked API modules; the live HTTP run (Phase 6) reached the Vite server but the UI has **not been exercised in a real browser**, and there are no browser end-to-end tests.
+- *(Resolved: `react-router-dom` was upgraded to 7.18.7 and `npm audit` reports 0 vulnerabilities; see Phase 6 hardening.)* Originally `npm audit` reported 2 moderate advisories in react-router 6.x.
 - **Benchmark caveats (important for any paper):** the 60 scenarios are synthetic, generated from seeded random parameters, and ground truth is assigned *by construction* by the same author who wrote DTRR. DTRR's perfect trip-level precision/recall/F1 (1.0) is therefore expected and is **not independent validation**; B2 (deadline-only) is silent by design. Classes are imbalanced (45 at-risk vs 15 normal), DTRR parameters are unfitted, and latency is a single-machine JIT-warmed average, indicative only. Recovery feasibility is the share of at-risk scenarios with at least one feasible, independently re-validated action (DTRR 97.8%).
 - Frontend dependency versions: TypeScript is pinned to `~5.9` because typescript-eslint does not yet support TS 7. Tailwind v4, Vitest, Testing Library, ESLint are dev tooling; no UI kit or state library was added.
 

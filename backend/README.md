@@ -2,7 +2,7 @@
 
 Spring Boot 4.1.2, Java 21, Maven Wrapper. This is the authoritative backend; see `../ARCHITECTURE.md`.
 
-Scope so far: MySQL/JPA/Flyway schema (V1-V3), deterministic budget and DTRR engines, JWT-secured REST API under `/api/v1`, notifications and feedback. No AI integration yet.
+Scope so far: MySQL/JPA/Flyway schema (V1-V4), deterministic budget and DTRR engines, JWT-secured REST API under `/api/v1`, notifications and feedback, and an adapter to the FastAPI AI service (advisory only; failures degrade gracefully).
 
 ## Prerequisites
 
@@ -44,7 +44,7 @@ cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-On startup Flyway applies `V1__baseline.sql`, which creates only Flyway's `flyway_schema_history` table.
+On startup Flyway applies `V1__baseline.sql` through `V4__task_verification_and_indian_defaults.sql` (baseline, core domain schema, security/notifications/feedback, task verification and destination coordinates).
 
 Check health from a second PowerShell window:
 
@@ -62,4 +62,4 @@ Expected: `status` is `UP`. Only `/actuator/health` is exposed. The port is Spri
 
 ## Not yet verified
 
-Running the application and Flyway against a real MySQL server has not been done (no MySQL was available when this phase was built). Integration tests with Testcontainers or a local MySQL are a pending decision.
+Flyway V1-V4 and Hibernate `ddl-auto=validate` were run against a real MySQL by the maintainer (see `../IMPLEMENTATION_STATUS.md`), but this is not automated: `MySqlSchemaValidationTest` is skipped in `./mvnw test` (142 tests, 0 failures, 1 skipped). Integration tests with Testcontainers or a CI MySQL service remain a pending decision.

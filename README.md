@@ -2,7 +2,7 @@
 
 A final-year project that helps travellers turn an intention to travel into a feasible plan, track preparation, detect critical blockers and identify practical recovery actions before departure.
 
-> **Status: Phases 1-6 implemented** (Phases 5 and 6 awaiting review). Backend, AI service and frontend exist; Docker packaging is written but untested; Flyway V1-V4 and Hibernate validation were verified against a live MySQL (48/48 live E2E HTTP checks). See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+> **Status: Phases 1-6 implemented and committed.** Backend, AI service and frontend exist; Docker packaging is written but untested; Cloudflare deployment is documented but not executed (no live URLs). Flyway V1-V4 and Hibernate validation were verified against a live MySQL (48/48 live E2E HTTP checks). Automated tests at HEAD: 142 JUnit (1 skipped), 37 pytest, 45 Vitest. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## Architecture
 
