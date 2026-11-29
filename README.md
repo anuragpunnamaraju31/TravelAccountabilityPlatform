@@ -2,7 +2,7 @@
 
 A final-year project that helps travellers turn an intention to travel into a feasible plan, track preparation, detect critical blockers and identify practical recovery actions before departure.
 
-> **Status: Phases 1-6 implemented and committed.** Backend, AI service and frontend exist; Docker packaging is written but untested; Cloudflare deployment is documented but not executed (no live URLs). Flyway V1-V4 and Hibernate validation were verified against a live MySQL (48/48 live E2E HTTP checks). Automated tests at HEAD: 142 JUnit (1 skipped), 37 pytest, 45 Vitest. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+> **Status: Phases 1-6 implemented and committed.** Backend, AI service and frontend exist; the three-container Docker Compose stack (MySQL 8.4, Spring Boot backend, FastAPI AI service) was built and reported healthy, and the app is deployed over HTTPS via Cloudflare Pages (<https://travel-accountability-platform.pages.dev>) and a Cloudflare Tunnel (both reported by the maintainer, not re-verified in an automated test). Flyway V1-V4 and Hibernate validation were verified against a live MySQL (48/48 live E2E HTTP checks). Automated tests at HEAD: 142 JUnit (1 skipped), 37 pytest, 45 Vitest. See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## Architecture
 
@@ -32,7 +32,7 @@ Copy `.env.example` to `.env` and fill in the placeholders (never commit `.env`)
 | Backend (`backend/`, :8080) | set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, then `./mvnw spring-boot:run` | `./mvnw test` (no MySQL needed; one test skipped) |
 | AI service (`ai-service/`, :8001) | `python -m uvicorn app.main:create_app --factory --port 8001` (see its README) | `pytest` |
 | Frontend (`frontend/`, :5173) | `npm install && npm run dev` (`VITE_API_BASE_URL`, default `http://localhost:8080`) | `npm test`, `npm run build` |
-| Full stack | `docker compose up --build` (untested) | - |
+| Full stack | `docker compose up --build` (add `--profile tunnel` for Cloudflare Tunnel) | - |
 
 Deployment (Docker Compose, Cloudflare Pages, Cloudflare Tunnel): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

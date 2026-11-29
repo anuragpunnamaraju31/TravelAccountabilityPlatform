@@ -4,7 +4,7 @@ Last updated: 2026-11-29 (docs reconciled with HEAD `98d4a92`; tests re-run: 142
 
 ## Current status
 
-Phases 1-6 are committed on `main` and pushed to `origin/main` (latest `98d4a92`). Counts below marked "at the time" are historical; current counts at HEAD: `./mvnw test` **142 tests, 0 failures, 1 skipped**; `pytest` **37 passed**; `vitest` **45 passed**. No Cloudflare Pages/Tunnel deployment has been executed, so there are no live URLs; Docker images and `docker-compose.yml` remain unbuilt.
+Phases 1-6 are committed on `main` and pushed to `origin/main` (latest `98d4a92`). Counts below marked "at the time" are historical; current counts at HEAD: `./mvnw test` **142 tests, 0 failures, 1 skipped**; `pytest` **37 passed**; `vitest` **45 passed**. **Deployment (reported by the maintainer on 2026-11-29; not independently verified by Claude or by an automated test):** the three-container Docker Compose stack (MySQL 8.4, Spring Boot backend, FastAPI AI service) was built and came up healthy, and the app is live over HTTPS via Cloudflare Pages (`https://travel-accountability-platform.pages.dev`) and a Cloudflare Tunnel for the API. Not recorded: health-check output, tunnel hostname, or a post-deploy test run; these are to be determined.
 
 **Phase 6 - Indian-standard defaults, starter timeline, verifiable completion, departure gate, landing page and maps: implemented and committed (`c941e27`; hardening in `98d4a92`).**
 
@@ -40,7 +40,7 @@ Phase 5 adds:
 Results (at the time of Phase 5; historical): `./mvnw test` in `backend/` 121 tests, 0 failures, 1 skipped (`MySqlSchemaValidationTest`, needs MySQL). `frontend/`: `tsc --noEmit`, `eslint`, `npm run build` clean; `vitest` 23 passed (API client interceptor, ProtectedRoute, wizard, task/cycle display, recovery confirm flow, RAG refusal, feedback gating). The Phase 4 `pytest` result (29 passed) is unchanged; the AI service was not modified.
 
 **Phase 5 not verified / limits:**
-- **Docker images and `docker-compose.yml` have never been built or run** (no Docker on the development machine). The Cloudflare Pages and Tunnel steps in `docs/DEPLOYMENT.md` are unexecuted instructions.
+- *(Superseded 2026-11-29: the maintainer reports the Compose stack was built and healthy and Pages/Tunnel deployed; see Current status.)* At Phase 5 time the Docker images and `docker-compose.yml` had never been built or run.
 - The frontend unit tests use mocked API modules; the live HTTP run (Phase 6) reached the Vite server but the UI has **not been exercised in a real browser**, and there are no browser end-to-end tests.
 - *(Resolved: `react-router-dom` was upgraded to 7.18.7 and `npm audit` reports 0 vulnerabilities; see Phase 6 hardening.)* Originally `npm audit` reported 2 moderate advisories in react-router 6.x.
 - **Benchmark caveats (important for any paper):** the 60 scenarios are synthetic, generated from seeded random parameters, and ground truth is assigned *by construction* by the same author who wrote DTRR. DTRR's perfect trip-level precision/recall/F1 (1.0) is therefore expected and is **not independent validation**; B2 (deadline-only) is silent by design. Classes are imbalanced (45 at-risk vs 15 normal), DTRR parameters are unfitted, and latency is a single-machine JIT-warmed average, indicative only. Recovery feasibility is the share of at-risk scenarios with at least one feasible, independently re-validated action (DTRR 97.8%).
